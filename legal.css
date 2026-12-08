@@ -1,0 +1,71 @@
+/* Shared styles for the legal pages. Matches the app's colors, fonts and RTL layout. */
+:root{
+  color-scheme:light;
+  --bg:#eef5f4;
+  --surface:#ffffff;
+  --ink:#0d2a38;
+  --muted:#4f6b77;
+  --line:#cfe0df;
+  --teal:#0e7c86;
+  --teal-text:#0c6f78;
+  --teal-ink:#ffffff;
+  --navy:#12365f;
+  --sun:#e9a23b;
+  --f-display:'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif;
+  --f-body:'Noto Sans Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1a22;--surface:#112733;--ink:#e6f1f3;--muted:#92aab4;--line:#22404e;
+    --teal:#3cc0cb;--teal-text:#3cc0cb;--teal-ink:#06222a;--navy:#9cc3f0;--sun:#f0b551;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.9 var(--f-body);
+  padding:20px max(16px,env(safe-area-inset-left,0px)) 40px;
+}
+a{color:var(--teal-text);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.08em}
+a:hover{color:var(--navy)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.brand{font:700 18px/1.4 var(--f-display);color:var(--navy);text-decoration:none}
+.back{font-size:14px;text-decoration:none;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.back:hover{color:var(--teal-text);border-color:var(--teal)}
+nav.legalnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+nav.legalnav a{font-size:14px;text-decoration:none;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+nav.legalnav a:hover{color:var(--teal-text);border-color:var(--teal)}
+nav.legalnav a[aria-current="page"]{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:700}
+h1{margin:0 0 6px;font:700 28px/1.5 var(--f-display);color:var(--navy)}
+.sub{margin:0;color:var(--muted);font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 22px;font-size:13px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card+.card{margin-top:16px}
+h2{margin:26px 0 8px;font:700 20px/1.6 var(--f-display);color:var(--navy)}
+.card>h2:first-child{margin-top:0}
+h3{margin:18px 0 6px;font:700 16px/1.7 var(--f-display);color:var(--ink)}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 12px;padding-inline-start:1.4em}
+li{margin:0 0 6px}
+.note{background:rgba(233,162,59,.14);border-inline-start:4px solid var(--sun);border-radius:10px;padding:12px 14px;margin:0 0 18px;font-size:14px}
+.note p:last-child{margin-bottom:0}
+.todo{background:rgba(233,162,59,.28);border-bottom:2px dotted var(--sun);border-radius:3px;padding:0 .2em;white-space:nowrap}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.small{font-size:13px;color:var(--muted)}
+footer{margin-top:28px;text-align:center;font-size:13px;color:var(--muted)}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-bottom:8px}
+footer nav a{color:var(--muted);text-decoration:none}
+footer nav a:hover{color:var(--navy);text-decoration:underline}
+footer p{margin:0}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+@media (max-width:480px){
+  body{font-size:15px}
+  h1{font-size:24px}
+  .card{padding:18px}
+}

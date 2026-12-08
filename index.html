@@ -1,0 +1,1699 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ئامادەکاری ماتماتیک</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700&family=Noto+Sans+Arabic:wght@400;500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: one narrow column, RTL. Header, topic chips, then either flashcards or quiz. */
+:root{
+  --bg:#eef5f4;
+  --surface:#ffffff;
+  --ink:#0d2a38;
+  --muted:#4f6b77;
+  --line:#cfe0df;
+  --grid:#dbe8e7;
+  --teal:#0e7c86;
+  --teal-ink:#ffffff;
+  --navy:#12365f;
+  --sun:#e9a23b;
+  --ok:#1c8a5a;
+  --ok-bg:#e0f3ea;
+  --bad:#c4452c;
+  --bad-bg:#fbe7e2;
+  --curve:#12365f;
+  --f-display:'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif;
+  --f-body:'Noto Sans Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
+  --f-math:'STIX Two Text','Cambria Math','Times New Roman',serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1a22;--surface:#112733;--ink:#e6f1f3;--muted:#92aab4;--line:#22404e;--grid:#1c3644;
+    --teal:#3cc0cb;--teal-ink:#06222a;--navy:#9cc3f0;--sun:#f0b551;
+    --ok:#4cc58d;--ok-bg:#12372a;--bad:#ff8a73;--bad-bg:#3b1d17;--curve:#8fc1ff;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1a22;--surface:#112733;--ink:#e6f1f3;--muted:#92aab4;--line:#22404e;--grid:#1c3644;
+  --teal:#3cc0cb;--teal-ink:#06222a;--navy:#9cc3f0;--sun:#f0b551;
+  --ok:#4cc58d;--ok-bg:#12372a;--bad:#ff8a73;--bad-bg:#3b1d17;--curve:#8fc1ff;
+  color-scheme:dark;
+}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.8;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:20px 40px;
+}
+*{box-sizing:border-box}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font:700 30px/1.4 var(--f-display);color:var(--navy)}
+.top p{margin:0;color:var(--muted);font-size:14px}
+.pill{background:var(--sun);color:#2a1d00;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+
+.tabs{display:flex;border-bottom:2px solid var(--line)}
+.tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 6px;font:500 17px var(--f-display);color:var(--muted)}
+.tab[aria-selected="true"]{color:var(--teal);border-bottom-color:var(--teal)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:700}
+
+.meta{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+.bar{height:6px;border-radius:99px;background:var(--grid);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--teal);transition:width .25s}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.flash{min-height:220px;display:flex;flex-direction:column;gap:12px;cursor:pointer;user-select:none}
+.flash.back{border-color:var(--teal);border-width:2px}
+.tag{font-size:13px;font-weight:700;color:var(--muted)}
+.flash.back .tag{color:var(--teal)}
+.fq{font:500 20px/1.9 var(--f-display)}
+.flash.back .fq{font:400 15px/1.8 var(--f-body);color:var(--muted)}
+.fa{font-size:18px;line-height:2}
+.hint{text-align:center;color:var(--muted);font-size:14px;margin:0}
+
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 16px;min-height:46px;font-weight:500}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:700}
+.btn.ok{border-color:var(--ok);color:var(--ok);font-weight:700}
+.btn.warn{border-color:var(--sun);font-weight:700}
+
+.qtext{font:500 19px/2 var(--f-display);margin:0}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:start;width:100%;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:10px 16px;min-height:50px;font-size:18px;display:flex;align-items:center;gap:10px}
+.opt .cnt{flex:1;min-width:0}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.locked .opt{cursor:default}
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gopt{position:relative;padding:8px;min-height:0;display:block}
+.gopt .ltr{position:absolute;top:6px;inset-inline-end:10px;font:700 14px var(--f-math);color:var(--muted)}
+.fb{border-radius:12px;padding:14px 16px;border:2px solid;display:flex;flex-direction:column;gap:8px}
+.fb.ok{border-color:var(--ok);background:var(--ok-bg)}
+.fb.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fb b{font-family:var(--f-display)}
+.fb p{margin:0}
+.score{font:700 44px/1.3 var(--f-display);color:var(--teal);text-align:center;margin:0}
+.center{text-align:center}
+.lt{flex:none;direction:ltr;font:700 14px var(--f-math);color:var(--muted);width:1.3em;text-align:center}
+.src{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 4px}
+.m sub{font-size:.7em}
+.ml{display:inline-block;text-align:left}
+svg.g .asy{stroke:var(--sun);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+.fb,.card{overflow-x:auto}
+
+.m{direction:ltr;unicode-bidi:isolate;font-family:var(--f-math);font-size:1.15em;white-space:nowrap}
+.m sup{font-size:.7em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.rad{border-top:1.5px solid currentColor;padding:0 3px;margin-inline-start:1px}
+
+svg.g{display:block;width:100%;max-width:340px;height:auto;margin:6px auto 0;direction:ltr}
+.gopt svg.g{max-width:100%;margin:0}
+svg.g .grid{stroke:var(--grid);stroke-width:1}
+svg.g .axis{stroke:var(--muted);stroke-width:1.5}
+svg.g .curve{stroke:var(--curve);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+svg.g .op{fill:var(--surface);stroke:var(--curve);stroke-width:2}
+svg.g .pt{fill:var(--sun);stroke:var(--surface);stroke-width:1.5}
+svg.g text{fill:var(--ink);font:600 12px var(--f-math)}
+svg.g text.tk{fill:var(--muted);font-size:9.5px;font-weight:400}
+
+.stmt{font:500 20px/2 var(--f-display);margin:0}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tfbtn{border:2px solid var(--line);background:var(--surface);border-radius:12px;min-height:58px;font:700 20px var(--f-display)}
+.tfbtn.t{color:var(--ok)}
+.tfbtn.f{color:var(--bad)}
+.tfbtn.ok{border-color:var(--ok);background:var(--ok-bg)}
+.tfbtn.bad{border-color:var(--bad);background:var(--bad-bg)}
+.tfrow.locked .tfbtn{cursor:default}
+.foot{font-size:13px;color:var(--muted);margin:8px 0 0;text-align:center}
+.footnav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:6px 0 0;font-size:13px}
+.footnav a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding:2px 0}
+.footnav a:hover,.footnav a:focus-visible{color:var(--navy);border-bottom-color:currentColor}
+.pw{display:inline-flex;align-items:center;gap:4px;direction:ltr;unicode-bidi:isolate;font-family:var(--f-math);font-size:1.1em;line-height:1.6;vertical-align:middle;margin:2px 4px}
+.pw svg{width:9px;flex:none;align-self:stretch;height:auto;overflow:visible}
+.pw svg path{fill:none;stroke:currentColor;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.pw .cs{display:grid;grid-template-columns:auto auto;column-gap:1em;text-align:left;white-space:nowrap}
+.lens{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted)}
+.tbw{overflow-x:auto;margin-top:12px;direction:ltr}
+.tb{border-collapse:collapse;margin:0 auto;font:400 13px var(--f-math)}
+.tb th,.tb td{border:1px solid var(--line);padding:2px 14px;text-align:center;white-space:nowrap}
+.tb th{background:var(--grid);font-style:italic}
+.lbl{font-size:14px;color:var(--muted);align-self:center}
+.il{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.7em;line-height:1;margin:0 2px}
+.m .il sup,.m .il sub{font-size:1em;line-height:1}
+@media (prefers-reduced-motion: reduce){.bar>i{transition:none}}
+</style>
+
+<div class="wrap" id="app" dir="rtl" lang="ckb">
+  <header class="top">
+    <div>
+      <h1>ئامادەکاری</h1>
+      <p>ماتماتیکی پۆلی ١٢ی زانستی · بەشی ١ تا ٥ · پرسیاری قورس</p>
+    </div>
+    <span class="pill">وەشانی تاقیکاری</span>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-cards" data-act="tab" data-v="cards" aria-selected="true">ڕاست یان هەڵە</button>
+    <button class="tab" role="tab" id="tab-quiz" data-act="tab" data-v="quiz" aria-selected="false">تاقیکردنەوە</button>
+  </div>
+
+  <div class="chips" id="chaps"></div>
+  <div class="chips" id="chips"></div>
+  <main id="panel"></main>
+
+  <p class="foot">به هیوای سەرکەوتن وە هەرموشکیلەێ هەبو تکایە نامەیەک بۆ ئەم رەقەمە بنێرە ل‌‌‌‌‌ە واتساپ 8390 817 0771.</p>
+  <nav class="footnav" aria-label="لاپەڕەکانی یاسایی و پەیوەندی">
+    <a href="about.html">دەربارە</a>
+    <a href="terms.html">مەرجەکانی بەکارهێنان</a>
+    <a href="privacy.html">پاراستنی زانیاری</a>
+    <a href="about.html#contact">پەیوەندی</a>
+  </nav>
+</div>
+
+<script>
+(function(){
+  /* ---------- helpers ---------- */
+  var KU='٠١٢٣٤٥٦٧٨٩';
+  function ku(n){return String(n).replace(/\d/g,function(d){return KU[d];});}
+  function m(s){return '<span class="m">'+s+'</span>';}
+  function fr(a,b){return '<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';}
+  function rad(s){return '√<span class="rad">'+s+'</span>';}
+  function sup(s){return '<sup>'+s+'</sup>';}
+  function sub(s){return '<sub>'+s+'</sub>';}
+  function ml(s){return '<span class="m ml">'+s+'</span>';}
+  function O(h,ok,pin){return {h:h,ok:!!ok,pin:!!pin};}
+  function R(fn,ok){return {h:'',ref:fn,ok:!!ok,pin:true};}
+  function pw(rows){
+    var cs=rows.map(function(r){return '<span>'+r[0]+'</span><span>'+r[1]+'</span>';}).join('');
+    return '<span class="pw"><svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M9 0C5 0 5 3 5 8L5 42C5 46 3 50 0 50C3 50 5 54 5 58L5 92C5 97 5 100 9 100"/></svg><span class="cs">'+cs+'</span></span>';
+  }
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+  /* ---------- graph drawing (inline SVG, drawn from the function itself) ---------- */
+  var gid=0;
+  function graph(o){
+    var W=o.w||300,H=o.h||220,pad=o.ticks?22:6,x0=o.x[0],x1=o.x[1],y0=o.y[0],y1=o.y[1];
+    function sx(x){return pad+(x-x0)/(x1-x0)*(W-2*pad);}
+    function sy(y){return H-pad-(y-y0)/(y1-y0)*(H-2*pad);}
+    function f1(v){return v.toFixed(1);}
+    var cid='gc'+(gid++);
+    var s='<svg class="g" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(o.label||'')+'"><defs><clipPath id="'+cid+'"><rect x="'+pad+'" y="'+pad+'" width="'+(W-2*pad)+'" height="'+(H-2*pad)+'"/></clipPath></defs>';
+    var i;
+    for(i=Math.ceil(x0);i<=Math.floor(x1);i++){s+='<line class="grid" x1="'+f1(sx(i))+'" y1="'+f1(sy(y0))+'" x2="'+f1(sx(i))+'" y2="'+f1(sy(y1))+'"/>';}
+    for(i=Math.ceil(y0);i<=Math.floor(y1);i++){s+='<line class="grid" x1="'+f1(sx(x0))+'" y1="'+f1(sy(i))+'" x2="'+f1(sx(x1))+'" y2="'+f1(sy(i))+'"/>';}
+    s+='<line class="axis" x1="'+f1(sx(x0))+'" y1="'+f1(sy(0))+'" x2="'+f1(sx(x1))+'" y2="'+f1(sy(0))+'"/>';
+    s+='<line class="axis" x1="'+f1(sx(0))+'" y1="'+f1(sy(y0))+'" x2="'+f1(sx(0))+'" y2="'+f1(sy(y1))+'"/>';
+    if(o.ticks){
+      for(i=Math.ceil(x0);i<=Math.floor(x1);i++){if(i!==0&&i%1===0&&(x1-x0<=12||i%2===0)){s+='<text class="tk" x="'+f1(sx(i))+'" y="'+f1(sy(0)+12)+'" text-anchor="middle">'+i.toString().replace('-','−')+'</text>';}}
+      for(i=Math.ceil(y0);i<=Math.floor(y1);i++){if(i!==0&&(y1-y0<=12||i%2===0)){s+='<text class="tk" x="'+f1(sx(0)-5)+'" y="'+f1(sy(i)+3)+'" text-anchor="end">'+i.toString().replace('-','−')+'</text>';}}
+      s+='<text x="'+f1(sx(x1)-4)+'" y="'+f1(sy(0)-6)+'" text-anchor="end" font-style="italic">x</text>';
+      s+='<text x="'+f1(sx(0)+7)+'" y="'+f1(sy(y1)+10)+'" font-style="italic">y</text>';
+    }
+    if(o.asy){
+      if(o.asy.x!==undefined){s+='<line class="asy" x1="'+f1(sx(o.asy.x))+'" y1="'+f1(sy(y0))+'" x2="'+f1(sx(o.asy.x))+'" y2="'+f1(sy(y1))+'"/>';}
+      if(o.asy.y!==undefined){s+='<line class="asy" x1="'+f1(sx(x0))+'" y1="'+f1(sy(o.asy.y))+'" x2="'+f1(sx(x1))+'" y2="'+f1(sy(o.asy.y))+'"/>';}
+    }
+    var N=o.N||300,d='',pen=false,prev=null,a=x0,b=x1;
+    if(o.dom){a=Math.max(a,o.dom[0]);b=Math.min(b,o.dom[1]);}
+    for(i=0;o.f&&i<=N;i++){
+      var x=a+(b-a)*i/N,y=o.f(x);
+      if(!isFinite(y)||Math.abs(y)>400){pen=false;prev=null;continue;}
+      if(prev!==null&&Math.abs(y-prev)>(y1-y0)*3){pen=false;}
+      d+=(pen?'L':'M')+f1(sx(x))+' '+f1(sy(y));pen=true;prev=y;
+    }
+    if(o.f){s+='<path class="curve" clip-path="url(#'+cid+')" d="'+d+'"/>';}
+    (o.segs||[]).forEach(function(g){s+='<path class="curve" clip-path="url(#'+cid+')" d="M'+f1(sx(g[0][0]))+' '+f1(sy(g[0][1]))+'L'+f1(sx(g[1][0]))+' '+f1(sy(g[1][1]))+'"/>';});
+    (o.dsegs||[]).forEach(function(g){s+='<path class="asy" clip-path="url(#'+cid+')" d="M'+f1(sx(g[0][0]))+' '+f1(sy(g[0][1]))+'L'+f1(sx(g[1][0]))+' '+f1(sy(g[1][1]))+'"/>';});
+    (o.opens||[]).forEach(function(p){s+='<circle class="op" cx="'+f1(sx(p.x))+'" cy="'+f1(sy(p.y))+'" r="4.6"/>';});
+    (o.pts||[]).forEach(function(p){
+      s+='<circle class="pt" cx="'+f1(sx(p.x))+'" cy="'+f1(sy(p.y))+'" r="4.6"/>';
+      if(p.l){s+='<text x="'+f1(sx(p.x)+(p.dx||0))+'" y="'+f1(sy(p.y)+(p.dy||0))+'" text-anchor="'+(p.a||'start')+'">'+p.l+'</text>';}
+    });
+    return s+'</svg>';
+  }
+
+  var G={
+    l1:function(){return graph({f:function(x){return 6-2*x;},x:[-1.5,5],y:[-2,8],ticks:1,label:'6 − 2x',pts:[{x:0,y:6,l:'(0, 6)',dx:9,dy:4},{x:3,y:0,l:'(3, 0)',dx:9,dy:-9}]});},
+    l3:function(){return graph({f:function(x){return 1.2+0.4*x;},x:[-5,3],y:[-1,3],ticks:1,label:'−x/3 + 5y/6 = 1',pts:[{x:-3,y:0,l:'(−3, 0)',dx:-8,dy:-9,a:'end'},{x:0,y:1.2,l:'(0, 1.2)',dx:9,dy:16}]});},
+    l4:function(){return graph({f:function(x){return 2*x;},x:[-2,3],y:[-3,6],ticks:1,label:'2x',pts:[{x:0,y:0,l:'(0, 0)',dx:9,dy:16},{x:1,y:2,l:'(1, 2)',dx:-9,dy:4,a:'end'}]});},
+    q1:function(){return graph({f:function(x){return 2*x*x-4*x;},x:[-2,4],y:[-3,8],ticks:1,label:'2x² − 4x',pts:[{x:1,y:-2,l:'(1, −2)',dx:9,dy:16},{x:0,y:0,l:'(0, 0)',dx:-9,dy:-8,a:'end'},{x:2,y:0,l:'(2, 0)',dx:9,dy:-8}]});},
+    q8:function(){return graph({f:function(x){return 1-(x+2)*(x+2);},x:[-5,1],y:[-5,3],ticks:1,label:'1 − (x+2)²',pts:[{x:-2,y:1,l:'(−2, 1)',dx:9,dy:-8}]});},
+    q9:function(){return graph({f:function(x){return x*x-2;},x:[-3,3],y:[-3,5],ticks:1,label:'x² − 2',pts:[{x:0,y:-2,l:'(0, −2)',dx:9,dy:16}]});},
+    q10:function(){return graph({f:function(x){return -((x-3)*(x-3));},x:[0,6],y:[-5,2],ticks:1,label:'−(x−3)²',pts:[{x:3,y:0,l:'(3, 0)',dx:9,dy:-9}]});},
+    r1:function(){return graph({f:function(x){return Math.sqrt(x+2);},dom:[-2,Infinity],x:[-3,6],y:[-1,4],ticks:1,label:'√(x+2)',pts:[{x:-2,y:0,l:'(−2, 0)',dx:9,dy:17},{x:2,y:2,l:'(2, 2)',dx:9,dy:17}]});},
+    opt:function(f,l){return graph({f:f,x:[-3.5,3.5],y:[-5.5,6],w:160,h:140,label:l});},
+    opt2:function(f,asy,l){return graph({f:f,asy:asy,x:[-4,6],y:[-6,8],w:160,h:140,label:l});},
+    q46:function(){return graph({f:function(x){return -x*x-2*x+3;},x:[-4,2],y:[-1,5],ticks:1,label:'parabola through (−3,0), (−1,4), (0,3)',pts:[{x:-3,y:0,l:'(−3, 0)',dx:-6,dy:-9,a:'end'},{x:-1,y:4,l:'(−1, 4)',dx:9,dy:-4},{x:0,y:3,l:'(0, 3)',dx:9,dy:14}]});}
+  };
+
+  /* ---------- content ---------- */
+  var TOPICS=[
+    {id:'all',n:'هەموو'},
+    {id:'line',n:'نەخشەی هێڵی'},
+    {id:'quad',n:'نەخشەی دووجا'},
+    {id:'root',n:'نەخشەی ڕەگی دووجا'},
+    {id:'eq',n:'هاوکێشەی ڕاستەهێڵ'},
+    {id:'comp',n:'نەخشەی تێکەڵ'},
+    {id:'dom',n:'بوار و یەکتربڕین'},
+    {id:'fn',n:'تاک، جووت و دۆزینەوە'}
+  ];
+  TOPICS.forEach(function(t){if(t.id!=='all'){t.c=1;}});
+  var FG=m('f(x) = a(x ± c)'+sup('2')+' ± b');
+
+  var TF=[
+    {id:'t1',t:'line',
+      s:'بۆ کێشانی نەخشەی هێڵی ڕاست تەنها دوو خاڵ بەسە.',
+      x:'بۆ کێشانی نەخشەی هێڵی ڕاست دەبێت لانی کەم سێ خاڵ بدۆزیتەوە.',
+      e:'تەنها دوو خاڵ بەسە: یەکتربڕینی ستوونی و یەکتربڕینی ناسۆیی.'},
+    {id:'t2',t:'line',
+      s:'بۆ دۆزینەوەی یەکتربڕینی ستوونی '+m('x = 0')+' دادەنێین و '+m('y')+' دەدۆزینەوە.',
+      x:'بۆ دۆزینەوەی یەکتربڕینی ستوونی '+m('y = 0')+' دادەنێین و '+m('x')+' دەدۆزینەوە.',
+      e:'یەکتربڕینی ستوونی لەسەر تەوەری '+m('y')+' یە، کەواتە '+m('x = 0')+'.'},
+    {id:'t3',t:'line',
+      s:'بۆ دۆزینەوەی یەکتربڕینی ناسۆیی '+m('y = 0')+' دادەنێین و '+m('x')+' دەدۆزینەوە.',
+      x:'بۆ دۆزینەوەی یەکتربڕینی ناسۆیی '+m('x = 0')+' دادەنێین و '+m('y')+' دەدۆزینەوە.',
+      e:'یەکتربڕینی ناسۆیی لەسەر تەوەری '+m('x')+' یە، کەواتە '+m('y = 0')+'.'},
+    {id:'t4',t:'line',
+      s:'یەکتربڕینی ناسۆیی نەخشەی '+m('f(x) = 6 − 2x')+' ئەم خاڵەیە: '+m('(3, 0)')+'.',
+      x:'یەکتربڕینی ناسۆیی نەخشەی '+m('f(x) = 6 − 2x')+' ئەم خاڵەیە: '+m('(6, 0)')+'.',
+      e:m('y = 0')+' دابنێ: '+m('6 − 2x = 0')+' ، '+m('x = 3')+'.<br>کەواتە '+m('(3, 0)')+'. یەکتربڕینی ستوونی '+m('(0, 6)')+' یە.',g:G.l1},
+    {id:'t5',t:'line',
+      s:'نەخشەی '+m('f(x) = 2x')+' بە '+m('(0, 0)')+' دا تێدەپەڕێت، کەواتە پێویستە خاڵێکی دیکە بدۆزینەوە.',
+      x:'نەخشەی '+m('f(x) = 2x')+' بە '+m('(0, 0)')+' دا تێدەپەڕێت، کەواتە ئەو خاڵە بەتەنها بەسە بۆ کێشانی.',
+      e:'هەردوو یەکتربڕین دەبنە یەک خاڵ '+m('(0, 0)')+'. دەبێت بەهایەکی تر بۆ '+m('x')+' هەڵبژێریت، بۆ نموونە '+m('x = 1')+' دەدات '+m('y = 2')+'.',g:G.l4},
+    {id:'t6',t:'line',
+      s:'یەکتربڕینی ستوونی نەخشەی '+m('f(x) = 6 − 2x')+' ئەمەیە: '+m('(0, 6)')+'.',
+      x:'یەکتربڕینی ستوونی نەخشەی '+m('f(x) = 6 − 2x')+' ئەمەیە: '+m('(0, 3)')+'.',
+      e:m('x = 0')+' دابنێ: '+m('y = 6 − 2(0) = 6')+'.',g:G.l1},
+    {id:'t7',t:'line',
+      s:'یەکتربڕینی ستوونی هاوکێشەی '+m(fr('−x','3')+' + '+fr('5y','6')+' = 1')+' ئەمەیە: '+m('(0, 1.2)')+'.',
+      x:'یەکتربڕینی ستوونی هاوکێشەی '+m(fr('−x','3')+' + '+fr('5y','6')+' = 1')+' ئەمەیە: '+m('(0, 1)')+'.',
+      e:m('x = 0')+' دابنێ: '+m(fr('5y','6')+' = 1')+' ، '+m('y = '+fr('6','5')+' = 1.2')+'.',g:G.l3},
+    {id:'t8',t:'quad',
+      s:'فۆرمی گشتیی نەخشەی دووجا '+m('f(x) = ax'+sup('2')+' + bx + c')+' یە.',
+      x:'فۆرمی گشتیی نەخشەی دووجا '+m('f(x) = ax + b')+' یە.',
+      e:'نەخشەی دووجا '+m('x'+sup('2'))+' ی تێدایە: '+m('f(x) = ax'+sup('2')+' + bx + c')+'. ئەوەی تر نەخشەی هێڵییە.'},
+    {id:'t9',t:'quad',
+      s:m('x')+' ی سەری برگەی نەخشەی دووجا دەکاتە '+m('x = '+fr('−b','2a'))+'.',
+      x:m('x')+' ی سەری برگەی نەخشەی دووجا دەکاتە '+m('x = '+fr('b','2a'))+'.',
+      e:'یاساکە '+m('x = '+fr('−b','2a'))+' یە. پاشان ئەو '+m('x')+' لە نەخشەکە دادەنێین بۆ دۆزینەوەی '+m('y')+'.'},
+    {id:'t10',t:'quad',
+      s:'ئەگەر '+m('a < 0')+' بێت، نەخشەی دووجا بۆ خوارەوە دەکرێتەوە.',
+      x:'ئەگەر '+m('a < 0')+' بێت، نەخشەی دووجا بۆ سەرەوە دەکرێتەوە.',
+      e:m('a > 0')+': بۆ سەرەوە دەکرێتەوە.<br>'+m('a < 0')+': بۆ خوارەوە دەکرێتەوە.'},
+    {id:'t11',t:'quad',
+      s:'لە '+FG+'، '+m('+b')+' نەخشەکە بۆ سەرەوە دەگوازێتەوە.',
+      x:'لە '+FG+'، '+m('+b')+' نەخشەکە بۆ خوارەوە دەگوازێتەوە.',
+      e:m('+b')+': بۆ سەرەوە.<br>'+m('−b')+': بۆ خوارەوە.'},
+    {id:'t12',t:'quad',
+      s:'سەری برگەی نەخشەی '+m('f(x) = (x − 3)'+sup('2'))+' ٣ یەکە بۆ لای ڕاست دەچێت.',
+      x:'سەری برگەی نەخشەی '+m('f(x) = (x − 3)'+sup('2'))+' ٣ یەکە بۆ لای چەپ دەچێت.',
+      e:m('(x − c)'+sup('2'))+': '+m('c')+' یەکە بۆ لای ڕاست.<br>'+m('(x + c)'+sup('2'))+': '+m('c')+' یەکە بۆ لای چەپ.',g:G.q10},
+    {id:'t13',t:'quad',
+      s:'سەری برگەی '+m('f(x) = 2x'+sup('2')+' − 4x')+' ئەمەیە: '+m('(1, −2)')+'.',
+      x:'سەری برگەی '+m('f(x) = 2x'+sup('2')+' − 4x')+' ئەمەیە: '+m('(1, 2)')+'.',
+      e:m('a = 2 ,  b = −4')+' ، '+m('x = '+fr('4','4')+' = 1')+' ، '+m('f(1) = −2')+'.<br>کەواتە '+m('(1, −2)')+'.',g:G.q1},
+    {id:'t14',t:'quad',
+      s:'سەری برگەی '+m('f(x) = 1 − (x + 2)'+sup('2'))+' ئەمەیە: '+m('(−2, 1)')+'.',
+      x:'سەری برگەی '+m('f(x) = 1 − (x + 2)'+sup('2'))+' ئەمەیە: '+m('(2, 1)')+'.',
+      e:m('x + 2 = 0')+' ، کەواتە '+m('x = −2')+'. بەهای '+m('y')+' ی سەری برگە '+m('1')+' یە.<br>چونکە '+m('a = −1')+' نەخشەکە بۆ خوارەوە دەکرێتەوە.',g:G.q8},
+    {id:'t15',t:'quad',
+      s:'سەری برگەی '+m('f(x) = x'+sup('2')+' − 2')+' ئەمەیە: '+m('(0, −2)')+'.',
+      x:'سەری برگەی '+m('f(x) = x'+sup('2')+' − 2')+' ئەمەیە: '+m('(0, 2)')+'.',
+      e:m('−2')+' لە دەرەوەی '+m('x'+sup('2'))+' نەخشەکە ٢ یەکە بۆ خوارەوە دەبات، کەواتە سەری برگە '+m('(0, −2)')+' یە.',g:G.q9},
+    {id:'t16',t:'root',
+      s:'بۆ کێشانی نەخشەی ڕەگی دووجا سەرەتا بواری نەخشەکە دەدۆزینەوە: ژێر ڕەگ دەبێت '+m('≥ 0')+' بێت.',
+      x:'بۆ کێشانی نەخشەی ڕەگی دووجا سەرەتا بواری نەخشەکە دەدۆزینەوە: ژێر ڕەگ دەبێت '+m('< 0')+' بێت.',
+      e:'ڕەگی دووجا بۆ ژمارەی نەرێنی پێناسە ناکرێت، کەواتە ژێر ڕەگ دەبێت سفر یان گەورەتر بێت.'},
+    {id:'t17',t:'root',
+      s:'بواری نەخشەی '+m('f(x) = '+rad('x + 2'))+' ئەمەیە: '+m('x ≥ −2')+'.',
+      x:'بواری نەخشەی '+m('f(x) = '+rad('x + 2'))+' ئەمەیە: '+m('x ≥ 2')+'.',
+      e:m('x + 2 ≥ 0')+' ، کەواتە '+m('x ≥ −2')+'.',g:G.r1},
+    {id:'t18',t:'root',
+      s:'سەرەتای نەخشەی '+m('f(x) = '+rad('x + 2'))+' ئەم خاڵەیە: '+m('(−2, 0)')+'.',
+      x:'سەرەتای نەخشەی '+m('f(x) = '+rad('x + 2'))+' ئەم خاڵەیە: '+m('(2, 0)')+'.',
+      e:m('x = −2')+' ، '+m('y = '+rad('0')+' = 0')+'. وەک '+m('f(x) = √x')+' دوو یەکە بۆ لای چەپ چووە.',g:G.r1}
+  ];
+
+  var QS=[
+    {t:'line',q:'یەکتربڕینی ستوونی نەخشەی '+m('f(x) = 6 − 2x')+' کامەیە؟',
+      o:[O(m('(0, 6)'),1),O(m('(3, 0)')),O(m('(0, 3)')),O(m('(6, 0)'))],
+      e:m('x = 0')+' دابنێ: '+m('y = 6 − 2(0) = 6')+'<br>کەواتە '+m('(0, 6)')+'.',g:G.l1},
+    {t:'line',q:'یەکتربڕینی ناسۆیی نەخشەی '+m('f(x) = 6 − 2x')+' کامەیە؟',
+      o:[O(m('(3, 0)'),1),O(m('(0, 6)')),O(m('(6, 0)')),O(m('(0, 3)'))],
+      e:m('y = 0')+' دابنێ: '+m('6 − 2x = 0')+' ، '+m('2x = 6')+' ، '+m('x = 3')+'<br>کەواتە '+m('(3, 0)')+'.',g:G.l1},
+    {t:'line',q:'یەکتربڕینی ستوونی ئەم هاوکێشەیە کامەیە؟ '+m(fr('−x','3')+' + '+fr('5y','6')+' = 1'),
+      o:[O(m('(0, 1.2)'),1),O(m('(−3, 0)')),O(m('(0, 1)')),O(m('(0, '+fr('5','6')+')'))],
+      e:m('x = 0')+' دابنێ: '+m(fr('5y','6')+' = 1')+' ، '+m('y = '+fr('6','5')+' = 1.2')+'<br>کەواتە '+m('(0, 1.2)')+'. یەکتربڕینی ناسۆیی '+m('(−3, 0)')+' یە.',g:G.l3},
+    {t:'line',q:'نەخشەی '+m('f(x) = 2x')+' بە '+m('(0, 0)')+' تێپەڕ دەبێت. ئەگەر '+m('x = 1')+' بێت، '+m('y')+' چەندە؟',
+      o:[O(m('1')),O(m('2'),1),O(m('0')),O(m('4'))],
+      e:m('f(1) = 2(1) = 2')+'<br>کەواتە خاڵی دووەم '+m('(1, 2)')+' یە.',g:G.l4},
+    {t:'quad',q:m('x')+'ی سەری برگەی '+m('f(x) = 2x'+sup('2')+' − 4x')+' چەندە؟',
+      o:[O(m('1'),1),O(m('2')),O(m('−1')),O(m('0'))],
+      e:m('a = 2 ,  b = −4')+'<br>'+m('x = '+fr('−b','2a')+' = '+fr('4','4')+' = 1'),g:G.q1},
+    {t:'quad',q:'سەری برگەی '+m('f(x) = 2x'+sup('2')+' − 4x')+' کامەیە؟',
+      o:[O(m('(1, −2)'),1),O(m('(1, 2)')),O(m('(−1, −2)')),O(m('(2, 0)'))],
+      e:m('x = 1')+' ، '+m('f(1) = 2(1)'+sup('2')+' − 4(1) = −2')+'<br>کەواتە '+m('(1, −2)')+'.',g:G.q1},
+    {t:'quad',graphs:1,q:'کام نەخشەیە '+m('f(x) = 4 − x'+sup('2'))+' ڕوون دەکاتەوە؟',
+      o:[
+        O(G.opt(function(x){return x*x-4;},'x² − 4')),
+        O(G.opt(function(x){return 4-x*x;},'4 − x²'),1),
+        O(G.opt(function(x){return x*x+4;},'x² + 4')),
+        O(G.opt(function(x){return -x*x-4;},'−x² − 4'))
+      ],
+      e:m('a = −1 ,  b = 0 ,  c = 4')+'<br>چونکە '+m('a < 0')+' نەخشەکە بۆ خوارەوە دەکرێتەوە. سەری برگە '+m('(0, 4)')+' یە. وەڵام: {#1}'},
+    {t:'quad',q:'سەری برگەی '+m('f(x) = 1 − (x + 2)'+sup('2'))+' کامەیە؟',
+      o:[O(m('(−2, 1)'),1),O(m('(2, 1)')),O(m('(−2, −1)')),O(m('(2, −1)'))],
+      e:m('x + 2 = 0')+' ، کەواتە '+m('x = −2')+'.<br>بەهای '+m('y')+'ی سەری برگە '+m('1')+' یە، کەواتە '+m('(−2, 1)')+'. چونکە '+m('a = −1')+' نەخشەکە بۆ خوارەوە دەکرێتەوە.',g:G.q8},
+    {t:'quad',q:'نەخشەی '+m('f(x) = x'+sup('2')+' − 2')+' چۆن لە نەخشەی '+m('x'+sup('2'))+' دەگوازرێتەوە؟',
+      o:[O('٢ یەکە بۆ خوارەوە',1),O('٢ یەکە بۆ سەرەوە'),O('٢ یەکە بۆ لای ڕاست'),O('٢ یەکە بۆ لای چەپ')],
+      e:m('−2')+' لە دەرەوەی '+m('x'+sup('2'))+' نەخشەکە ٢ یەکە بۆ خوارەوە دەبات.<br>سەری برگە: '+m('(0, −2)'),g:G.q9},
+    {t:'quad',q:'سەری برگەی '+m('f(x) = −(x − 3)'+sup('2'))+' کامەیە؟',
+      o:[O(m('(3, 0)'),1),O(m('(−3, 0)')),O(m('(0, 3)')),O(m('(0, −3)'))],
+      e:m('x − 3 = 0')+' ، کەواتە '+m('x = 3')+' و '+m('y = 0')+'.<br>چونکە '+m('a = −1')+' نەخشەکە بۆ خوارەوە دەکرێتەوە و ٣ یەکە بۆ لای ڕاست چووە.',g:G.q10},
+    {t:'root',q:'بواری نەخشەی '+m('f(x) = '+rad('x + 2'))+' کامەیە؟',
+      o:[O(m('x ≥ −2'),1),O(m('x ≥ 2')),O(m('x ≤ −2')),O(m('x ≤ 2'))],
+      e:'ژێری ڕەگ دەبێت '+m('≥ 0')+' بێت:<br>'+m('x + 2 ≥ 0')+' ، کەواتە '+m('x ≥ −2')+'.',g:G.r1},
+    {t:'root',q:'نەخشەی '+m('f(x) = '+rad('x + 2'))+' لە کام خاڵەوە دەست پێدەکات؟',
+      o:[O(m('(−2, 0)'),1),O(m('(2, 0)')),O(m('(0, 2)')),O(m('(0, −2)'))],
+      e:m('x = −2')+' ، '+m('y = √0 = 0')+'<br>کەواتە '+m('(−2, 0)')+'. وەک '+m('f(x) = √x')+' دوو یەکە بۆ لای چەپ چووە.',g:G.r1}
+  ];
+
+  /* ---------- extra practice questions from the exercise pages (book pp. 114-118) ---------- */
+  var NO='نییە',ALLP='هەموو ئەوانەی پێشوو',NONEP='هیچ کامیان';
+  var gF1=function(x){return 3/(1-x)+2;},gF2=function(x){return 3/(x-1)+2;},gF3=function(x){return 3/(1-x)-2;},gF4=function(x){return 3/(-x-1)+2;};
+  var RL='وێنەی ڕوونکردنەوە';
+  QS=QS.concat([
+    /* ---- page 114 ---- */
+    {p:[114,1],t:'eq',
+      q:'هاوکێشەی ئەو ڕاستەهێڵە کامەیە کە بە خاڵی '+m('(2, −1)')+' دا دەڕوات و ستوونە لەسەر ڕاستەهێڵی '+m('y = −2')+'؟',
+      o:[O(m('x = −2')),O(m('2x + y = 0')),O(m('x − 2 = 0'),1),O(m('y + 1 = 0'))],
+      e:'ڕاستەهێڵی '+m('y = −2')+' ناسۆییە، کەواتە ڕاستەهێڵی ستوون لەسەری ستوونییە و هاوکێشەکەی لە شێوەی '+m('x = k')+' یە.<br>چونکە بە '+m('(2, −1)')+' دا دەڕوات: '+m('x = 2')+' ، واتە '+m('x − 2 = 0')+'.'},
+    {p:[114,2],t:'eq',
+      q:'هاوکێشەی ئەو ڕاستەهێڵە بدۆزەرەوە کە لارییەکەی '+m('−2')+' یە و بە خاڵی یەکتربڕینی نەخشەکانی '+m('f(x) = x'+sup('3')+' + 3x')+' و '+m('g(x) = x'+sup('2')+' + 3')+' دا دەڕوات.',
+      o:[O(m('2x + y = 2')),O(m('2x − y = −2')),O(m('2x + y = 6'),1),O(m('x − y = 3'))],
+      e:m('f(x) = g(x)')+' دابنێ:<br>'+m('x'+sup('3')+' − x'+sup('2')+' + 3x − 3 = 0')+' ، '+m('(x − 1)(x'+sup('2')+' + 3) = 0')+' ، کەواتە '+m('x = 1')+'.<br>'+m('g(1) = 4')+' ، خاڵەکە '+m('(1, 4)')+' یە.<br>'+m('y − 4 = −2(x − 1)')+' ، واتە '+m('2x + y = 6')+'.'},
+    {p:[114,3],t:'eq',
+      q:'ئەگەر سێ خاڵی '+m('(1, a)')+' ، '+m('(2, 3)')+' و '+m('(b, 2)')+' لەسەر یەک ڕاستەهێڵ بن و لارییەکەی '+m('−1')+' بێت، ئەوا '+m(fr('a − b','b'))+' چەندە؟',
+      o:[O(m('3')),O(m('−'+fr('1','3'))),O(m(fr('1','3')),1),O(m('−3'))],
+      e:'لاری لە '+m('(2, 3)')+' و '+m('(b, 2)')+': '+m(fr('2 − 3','b − 2')+' = −1')+' ، کەواتە '+m('b = 3')+'.<br>لاری لە '+m('(1, a)')+' و '+m('(2, 3)')+': '+m(fr('3 − a','2 − 1')+' = −1')+' ، کەواتە '+m('a = 4')+'.<br>'+m(fr('a − b','b')+' = '+fr('4 − 3','3')+' = '+fr('1','3'))},
+    {p:[114,4],t:'fn',
+      q:'ئەگەر '+m('f(x) = ax'+sup('2')+' − 3')+' و '+m('g(x) = x − 2a')+' بێت، بەهای '+m('a')+' چەندە بۆ ئەوەی هەردوو نەخشەکە لە '+m('x = −1')+' دا یەکسان بن؟',
+      o:[O(m('−'+fr('2','3'))),O(m(fr('2','3')),1),O(m(fr('3','2'))),O(m('−'+fr('3','2')))],
+      e:m('f(−1) = a − 3')+' و '+m('g(−1) = −1 − 2a')+'.<br>'+m('a − 3 = −1 − 2a')+' ، '+m('3a = 2')+' ، '+m('a = '+fr('2','3'))+'.'},
+    {p:[114,5],t:'eq',
+      q:'دووری نێوان سەری برگەی نەخشەی '+m('f(x) = x'+sup('2')+' − 2x')+' و ڕاستەهێڵی '+m('2y = 2x + 1')+' بدۆزەرەوە.',
+      o:[O(m(fr('5','4'))),O(m(fr('4','5'))),O(m(fr('3','4'))),O(m(fr('5'+rad('2'),'4')),1)],
+      e:'سەری برگە: '+m('x = '+fr('2','2')+' = 1')+' ، '+m('f(1) = −1')+' ، کەواتە '+m('(1, −1)')+'.<br>ڕاستەهێڵەکە: '+m('2x − 2y + 1 = 0')+'.<br>'+m('d = '+fr('|2(1) − 2(−1) + 1|',rad('4 + 4'))+' = '+fr('5','2'+rad('2'))+' = '+fr('5'+rad('2'),'4'))},
+    {p:[114,6],t:'comp',
+      q:'ئەگەر '+m('f(x) = x − 3')+' و '+m('g(f(x)) = x')+' بێت، '+m('g(x)')+' کامەیە؟',
+      o:[O(m('g(x) = x − 3')),O(m('g(x) = −x − 3')),O(m('g(x) = x + 1')),O(m('g(x) = x + 3'),1)],
+      e:m('u = x − 3')+' دابنێ، کەواتە '+m('x = u + 3')+'.<br>'+m('g(u) = u + 3')+' ، واتە '+m('g(x) = x + 3')+'.<br>پشکنین: '+m('g(f(x)) = (x − 3) + 3 = x')+'.'},
+    {p:[114,7],t:'comp',
+      q:'ئەگەر '+m('f(x) = '+rad('x + 3'))+' و '+m('g(f(x)) = x')+' بێت، '+m('g(x)')+' کامەیە؟',
+      o:[O(m('g(x) = x'+sup('2')+' − 3'),1),O(m('g(x) = x − 3')),O(m('g(x) = x'+sup('2')+' + 3')),O(m('g(x) = x + 3'))],
+      e:m('u = '+rad('x + 3'))+' دابنێ. '+m('u'+sup('2')+' = x + 3')+' ، کەواتە '+m('x = u'+sup('2')+' − 3')+'.<br>'+m('g(u) = u'+sup('2')+' − 3')+' ، واتە '+m('g(x) = x'+sup('2')+' − 3')+'.'},
+    {p:[114,8],t:'dom',
+      q:'ئەگەر '+m('f(x) = 2'+rad('b − x'+sup('2'))+' − 1')+' بێت و یەکتربڕینی ستوونی نەخشەکە '+m('5')+' بێت، بەهای '+m('b')+' چەندە؟',
+      o:[O(m('3')),O(m('9'),1),O(m('16')),O(m('36'))],
+      e:'یەکتربڕینی ستوونی واتە '+m('f(0) = 5')+'.<br>'+m('2'+rad('b')+' − 1 = 5')+' ، '+m(rad('b')+' = 3')+' ، '+m('b = 9')+'.'},
+    {p:[114,9],t:'eq',
+      q:'هاوکێشەی ئەو ڕاستەهێڵە بدۆزەرەوە کە بە خاڵەکانی '+m('(2, 0)')+' و '+m('(0, b)')+' دا دەڕوات و ستوونە لەسەر ڕاستەهێڵی '+m('x − 2y + 1 = 0')+'.',
+      o:[O(m('y = −2x + 3')),O(m('y = −2x + 4'),1),O(m('y = 2x − 4')),O(m('y = '+fr('1','2')+'x + 4'))],
+      e:'لاری '+m('x − 2y + 1 = 0')+' یەکسانە بە '+m(fr('1','2'))+'.<br>لاری ڕاستەهێڵی ستوون لەسەری '+m('−2')+' یە.<br>بە '+m('(2, 0)')+' دا: '+m('y = −2(x − 2) = −2x + 4')+'.'},
+    /* ---- page 115 ---- */
+    {p:[115,10],t:'comp',
+      q:'ئەگەر '+ml('f(x) = '+pw([['x'+sup('2')+' − 9','x < 1'],['−x − 3','x ≥ 1']]))+' بێت، کام لەمانەی خوارەوە یەکسانە بە '+m('f(x − 3)')+' کاتێک '+m('x < 4')+'؟',
+      o:[O(m('−x')),O(m('−x(x − 6)')),O(m('x(x − 6)'),1),O(m('x'))],
+      e:'کاتێک '+m('x < 4')+' ، '+m('x − 3 < 1')+'.<br>کەواتە '+m('f(x − 3) = (x − 3)'+sup('2')+' − 9 = x'+sup('2')+' − 6x = x(x − 6)')+'.'},
+    {p:[115,11],t:'comp',
+      q:'ئەگەر '+m('f(x) = x'+sup('2')+' + 3')+' و '+m('g(x) = x + 1')+' بێت، شێکاری '+m('(f∘g)(x) = (g∘f)(x)')+' کامەیە؟',
+      o:[O(m('x = 0'),1),O(m('x = 1')),O(m('x = −1')),O(NONEP,0,1)],
+      e:m('(f∘g)(x) = (x + 1)'+sup('2')+' + 3 = x'+sup('2')+' + 2x + 4')+'<br>'+m('(g∘f)(x) = x'+sup('2')+' + 3 + 1 = x'+sup('2')+' + 4')+'<br>یەکسانیان: '+m('2x = 0')+' ، کەواتە '+m('x = 0')+'.'},
+    {p:[115,12],t:'dom',
+      q:'یەکتربڕینی ناسۆیی نەخشەی '+m('f(x) = 1 − e'+sup('x'))+' کامەیە؟',
+      o:[O(m('(1, 0)')),O(m('(e, 0)')),O(m('(0, 0)'),1),O(NO,0,1)],
+      e:m('y = 0')+' دابنێ: '+m('1 − e'+sup('x')+' = 0')+' ، '+m('e'+sup('x')+' = 1')+' ، '+m('x = 0')+'.<br>کەواتە '+m('(0, 0)')+'.'},
+    {p:[115,13],t:'dom',
+      q:'مەودای نەخشەی '+m('f(x) = −2 + 2'+rad('1 − x'+sup('2')))+' کامەیە؟',
+      o:[O(m('[−2, +∞[')),O(m('[−2, 0]'),1),O(m('[−2, −1]')),O(m('[−1, 1]'))],
+      e:m(rad('1 − x'+sup('2')))+' لە '+m('0')+' تا '+m('1')+' یە.<br>کەواتە '+m('2'+rad('1 − x'+sup('2')))+' لە '+m('0')+' تا '+m('2')+' یە.<br>کۆتایی: '+m('f(x)')+' لە '+m('−2')+' تا '+m('0')+' یە، واتە '+m('[−2, 0]')+'.'},
+    {p:[115,14],t:'dom',lettered:1,
+      q:'نەخشەی '+m('f(x) = '+fr('x'+sup('2')+' − 3x − 4','x + 1'))+' لە کام '+m('x')+' دا تەوەری '+m('x')+' دەبڕێت؟',
+      o:[O(m('x = −1')),O(m('x = 2')),O(m('x = 4'),1),R(function(L){return [L(0),L(2)].sort().join(' + ');})],
+      e:m('x'+sup('2')+' − 3x − 4 = (x − 4)(x + 1)')+'.<br>کورتکردنەوە: '+m('f(x) = x − 4')+' بۆ '+m('x ≠ −1')+'.<br>'+m('f(x) = 0')+' دەدات '+m('x = 4')+'. بەڵام '+m('x = −1')+' لە بواری نەخشەکەدا نییە.'},
+    {p:[115,15],t:'fn',
+      q:'ئەگەر '+m('f(x) = '+fr('x'+sup('2')+' + bx − 1','x − 2'))+' و '+m('f(−1) = 1')+' بێت، '+m('f('+fr('b'+sup('2'),'3')+' + 2)')+' بدۆزەرەوە.',
+      o:[O(m('3')),O(m('13'),1),O(m('−3')),O(m('4'))],
+      e:m('f(−1) = '+fr('1 − b − 1','−3')+' = '+fr('b','3')+' = 1')+' ، کەواتە '+m('b = 3')+'.<br>'+m(fr('b'+sup('2'),'3')+' + 2 = 3 + 2 = 5')+'.<br>'+m('f(5) = '+fr('25 + 15 − 1','3')+' = '+fr('39','3')+' = 13')+'.'},
+    /* ---- page 116 ---- */
+    {p:[116,21],t:'dom',
+      q:'یەکتربڕینی ناسۆیی نەخشەی '+m('f(x) = '+fr('4 + x',rad('x')))+' کامەیە؟',
+      o:[O(m('(0, 4)')),O(m('(−4, 0)')),O(m('(0, 0)')),O(NO,1,1)],
+      e:'چونکە '+m(rad('x'))+' لە خوارەوەی کەرتەکەیە، '+m('x > 0')+' دەبێت.<br>'+m('4 + x = 0')+' دەدات '+m('x = −4')+' ، بەڵام '+m('−4')+' لە بوارەکەدا نییە.<br>کەواتە یەکتربڕینی ناسۆیی نییە.'},
+    {p:[116,22],t:'dom',
+      q:'یەکتربڕینی ستوونی نەخشەی '+m('f(x) = '+fr('4 + x','x'))+' کامەیە؟',
+      o:[O(m('(0, 4)')),O(m('(−4, 0)')),O(m('(0, 0)')),O(NO,1,1)],
+      e:'بۆ یەکتربڕینی ستوونی دەبێت '+m('x = 0')+' دابنێین، بەڵام '+m('x = 0')+' لە بواری نەخشەکەدا نییە (دابەشکردن بە سفر).<br>کەواتە یەکتربڕینی ستوونی نییە.'},
+    {p:[116,23],t:'dom',
+      q:'یەکتربڕینی ناسۆیی نەخشەی '+ml('f(x) = '+pw([['x'+sup('2')+' + 4','x ≤ 1'],['2x − 4','x > 1']]))+' کامەیە؟',
+      o:[O(m('(2, 0)'),1),O(m('(−2, 0)')),O(m('(±2, 0)')),O(m('(4, 0)'))],
+      e:'بۆ '+m('x ≤ 1')+': '+m('x'+sup('2')+' + 4 = 0')+' هیچ وەڵامێکی نییە.<br>بۆ '+m('x > 1')+': '+m('2x − 4 = 0')+' ، '+m('x = 2')+' و '+m('2 > 1')+' یە.<br>کەواتە '+m('(2, 0)')+'.'},
+    {p:[116,24],t:'dom',
+      q:'یەکتربڕینی ستوونی نەخشەی '+ml('f(x) = '+pw([['x + 1','x > 1'],['2x − 4','x < 1']]))+' کامەیە؟',
+      o:[O(m('(0, 1)')),O(m('(0, −4)'),1),O(m('(1, 0)')),O(NO,0,1)],
+      e:m('x = 0')+' دابنێ. چونکە '+m('0 < 1')+' ، دەستووری دووەم بەکاردێت: '+m('f(0) = 2(0) − 4 = −4')+'.<br>کەواتە '+m('(0, −4)')+'.'},
+    {p:[116,25],t:'fn',
+      q:'کام لەم نەخشانە مەرجی '+m('f(−x) − f(x) = 0')+' جێبەجێ دەکات؟',
+      o:[O(m('f(x) = '+fr('x'+sup('3')+' − x','x'+sup('2')+' + sin'+sup('2')+'x'))),O(m('f(x) = tan(sin x)')),O(m('f(x) = '+fr('|x| − cos'+sup('3')+'x','x'+sup('2')+' + 1')),1),O(m('f(x) = x|x|'))],
+      e:'ئەم مەرجە واتە '+m('f(−x) = f(x)')+' (نەخشەی جووت).<br>لە سێیەم: '+m('|−x| = |x|')+' ، '+m('cos(−x) = cos x')+' و '+m('(−x)'+sup('2')+' = x'+sup('2'))+' ، کەواتە '+m('f(−x) = f(x)')+'.<br>ئەوانی تر تاکن: '+m('f(−x) = −f(x)')+'.'},
+    {p:[116,26],t:'fn',
+      q:'کام لەم نەخشانە مەرجی '+m('f(x) = −f(−x)')+' جێبەجێ دەکات؟',
+      o:[O(m('f(x) = −3')),O(m('f(x) = |x + 2| − |x − 2|'),1),O(m('f(x) = cos(x'+sup('2')+' + x)')),O(m('f(x) = '+rad('x')))],
+      e:'بۆ '+m('|x + 2| − |x − 2|')+': '+m('f(−x) = |−x + 2| − |−x − 2| = |x − 2| − |x + 2| = −f(x)')+'.<br>'+m('−3')+' جووتە. '+m('cos(x'+sup('2')+' + x)')+' نە تاکە نە جووت. '+m(rad('x'))+' تەنها بۆ '+m('x ≥ 0')+' پێناسە دەکرێت، کەواتە '+m('f(−x)')+' پێناسە نەکراوە.'},
+    {p:[116,28],t:'eq',
+      q:'هاوکێشەی ئەو ڕاستەهێڵە بدۆزەرەوە کە بە هەردوو یەکتربڕینی ناسۆیی و ستوونی نەخشەی '+m('f(x) = x'+sup('3')+' + 2x'+sup('2')+' + x + 2')+' دا دەڕوات.',
+      o:[O(m('2x − y = 1')),O(m('y = x − 2')),O(m('y = x + 3')),O(m('x − y = −2'),1)],
+      e:'یەکتربڕینی ستوونی: '+m('f(0) = 2')+' ، '+m('(0, 2)')+'.<br>یەکتربڕینی ناسۆیی: '+m('x'+sup('3')+' + 2x'+sup('2')+' + x + 2 = (x + 2)(x'+sup('2')+' + 1) = 0')+' ، '+m('x = −2')+' ، '+m('(−2, 0)')+'.<br>لاری '+m(fr('2 − 0','0 − (−2)')+' = 1')+' ، '+m('y = x + 2')+' ، واتە '+m('x − y = −2')+'.'},
+    {p:[116,29],t:'fn',
+      q:'نەخشەی '+m('f(x) = |x − 1| + |x − 3|')+' بەبێ بەکارهێنانی بەهای ڕەها چۆن دەنووسرێت؟',
+      o:[
+        O(ml(pw([['−2x + 4','x < 1'],['2','1 ≤ x ≤ 3'],['2x + 4','x > 3']]))),
+        O(ml(pw([['−2x + 4','x ≤ 1'],['2','1 < x < 3'],['2x − 4','x ≥ 3']])),1),
+        O(ml(pw([['2x − 4','x ≤ 1'],['2','1 < x ≤ 3'],['2x + 4','x > 3']]))),
+        O(ml(pw([['2x','x ≤ 1'],['2','1 < x ≤ 3'],['2x + 4','x > 3']])))
+      ],
+      e:'سێ بەش دەکەین بە پێی '+m('x = 1')+' و '+m('x = 3')+':<br>'+m('x < 1')+': '+m('−(x − 1) − (x − 3) = −2x + 4')+'<br>'+m('1 ≤ x ≤ 3')+': '+m('(x − 1) − (x − 3) = 2')+'<br>'+m('x > 3')+': '+m('(x − 1) + (x − 3) = 2x − 4')+'.'},
+    /* ---- page 117 ---- */
+    {p:[117,30],t:'comp',
+      q:'ئەگەر '+m('f(x) = '+fr('2x − 1','x + 3'))+' و '+m('g(x) = '+fr('3x + 1','2 − x'))+' بێت، '+m('(f∘g)(x)')+' بدۆزەرەوە ('+m('x ≠ 2')+').',
+      o:[O(m('7x')),O(m(fr('x','(2 − x)'+sup('2')))),O(m('x'),1),O(NONEP,0,1)],
+      e:m('(f∘g)(x) = '+fr('2g(x) − 1','g(x) + 3'))+'.<br>'+m('2g(x) − 1 = '+fr('7x','2 − x'))+' و '+m('g(x) + 3 = '+fr('7','2 − x'))+'.<br>کەواتە '+m('(f∘g)(x) = x')+'.'},
+    {p:[117,32],t:'fn',graphs:1,
+      q:'وێنەی ڕوونکردنەوەی نەخشەی '+m('f(x) = '+fr('3','1 − x')+' + 2')+' کامەیە؟',
+      o:[O(G.opt2(gF1,{x:1,y:2},RL),1),O(G.opt2(gF2,{x:1,y:2},RL)),O(G.opt2(gF3,{x:1,y:-2},RL)),O(G.opt2(gF4,{x:-1,y:2},RL))],
+      e:'هێڵە پچڕپچڕەکان نزیکبوونەوەی نەخشەکەن: '+m('x = 1')+' (چونکە '+m('1 − x = 0')+') و '+m('y = 2')+'.<br>بۆ '+m('x < 1')+' ، '+m(fr('3','1 − x'))+' ئەرێنییە، کەواتە لقی چەپ لە سەرووی '+m('y = 2')+' یە.<br>بۆ '+m('x > 1')+' ، '+m(fr('3','1 − x'))+' نەرێنییە، کەواتە لقی ڕاست لە خوارووی '+m('y = 2')+' یە.'},
+    {p:[117,33],t:'eq',
+      q:'دووری خاڵی '+m('(−1, −2)')+' لەو ڕاستەهێڵە بدۆزەرەوە کە بە هەردوو خاڵی '+m('(2, 4)')+' و '+m('(2, 5)')+' دا دەڕوات.',
+      o:[O(m('d = 3'),1),O(m('d = 5')),O(m('d = '+fr('1','3'))),O(m('d = 2'))],
+      e:'هەردوو خاڵەکە '+m('x = 2')+' یان هەیە، کەواتە ڕاستەهێڵەکە ستوونییە: '+m('x = 2')+'.<br>دووری '+m('(−1, −2)')+' لە '+m('x = 2')+' یەکسانە بە '+m('|2 − (−1)| = 3')+'.'},
+    {p:[117,34],t:'dom',
+      q:'بواری نەخشەی '+m('f(x) = '+rad('−x'))+' بدۆزەرەوە.',
+      o:[O(m(']−∞, 0]'),1),O(m('[0, +∞[')),O(m(']−∞, 0[')),O(m(']0, +∞['))],
+      e:'ژێر ڕەگ دەبێت '+m('≥ 0')+' بێت: '+m('−x ≥ 0')+' ، کەواتە '+m('x ≤ 0')+'.<br>بوار: '+m(']−∞, 0]')+'.'},
+    {p:[117,35],t:'dom',
+      q:'بواری نەخشەی '+m('f(x) = ln x'+sup('2'))+' بدۆزەرەوە.',
+      o:[O(m(']0, +∞[')),O(m(']−∞, 0[')),O(m('R')),O(m('R − {0}'),1)],
+      e:m('ln')+' تەنها بۆ ژمارەی گەورەتر لە سفر پێناسە دەکرێت: '+m('x'+sup('2')+' > 0')+'.<br>ئەمە بۆ هەموو '+m('x')+' یەک ڕاستە جگە لە '+m('x = 0')+'.<br>بوار: '+m('R − {0}')+'.'},
+    {p:[117,36],t:'dom',
+      q:'بواری نەخشەی '+m('f(x) = ln(x'+sup('2')+' + 1)')+' بدۆزەرەوە.',
+      o:[O(m(']0, +∞[')),O(m(']−∞, 0[')),O(m('R'),1),O(m('R − {0}'))],
+      e:m('x'+sup('2')+' + 1 ≥ 1 > 0')+' بۆ هەموو '+m('x')+' یەک، کەواتە '+m('ln(x'+sup('2')+' + 1)')+' هەمیشە پێناسە کراوە.<br>بوار: '+m('R')+'.'},
+    {p:[117,37],t:'comp',lettered:1,
+      q:'ئەگەر '+m('(f∘g∘h)(x) = 2 sin(3x)')+' بێت، کام لەمانەی خوارەوە بۆ نەخشەکانی '+m('f , g , h')+' گونجاوە؟',
+      o:[
+        O(m('f(x) = 3x')+'<br>'+m('g(x) = sin x')+'<br>'+m('h(x) = 2')),
+        O(m('f(x) = sin(3x)')+'<br>'+m('g(x) = x')+'<br>'+m('h(x) = 2x')),
+        O(m('f(x) = 2x')+'<br>'+m('g(x) = sin x')+'<br>'+m('h(x) = 3x')),
+        O(m('f(x) = x')+'<br>'+m('g(x) = 2 sin x')+'<br>'+m('h(x) = 3x')),
+        R(function(L){return [L(2),L(3)].sort().join(' + ');},1)
+      ],
+      e:'دەبێت '+m('f(g(h(x))) = 2 sin(3x)')+' بێت.<br>{#2}: '+m('f(g(3x)) = 2 sin(3x)')+' ✓<br>{#3}: '+m('f(g(3x)) = 2 sin(3x)')+' ✓<br>{#0}: '+m('h(x) = 2')+' نەگۆڕە، کەواتە ئەنجامەکە نەگۆڕ دەبێت. {#1}: ئەنجامەکە '+m('sin(6x)')+' یە.<br>کەواتە وەڵامی ڕاست {+2,3} یە.'},
+    {p:[117,38],t:'dom',
+      q:'یەکتربڕینی ستوونی نەخشەی '+m('f(x) = (x + 2)'+rad('x'+sup('2')+' − 4'))+' کامەیە؟',
+      o:[O(m('(0, 4)')),O(m('(0, −4)')),O(m('(0, −8)')),O(NO,1,1)],
+      e:m('x = 0')+' دابنێ: '+m(rad('0 − 4')+' = '+rad('−4'))+' ، ئەمە ژمارەی ڕاستەقینە نییە.<br>دەبێت '+m('x'+sup('2')+' − 4 ≥ 0')+' بێت، کەواتە '+m('x = 0')+' لە بواردا نییە و یەکتربڕینی ستوونی نییە.'},
+    {p:[117,39],t:'eq',
+      q:'ڕاستەهێڵێک بە خاڵی '+m('(2, 1)')+' دا دەڕوات و لارییەکەی پێناسە نەکراوە. بە کام لەم خاڵانەدا دەڕوات؟',
+      o:[O(m('(2, 0)')),O(m('(2, −1)')),O(m('(2, 3)')),O(ALLP,1,1)],
+      e:'لاری پێناسە نەکراو واتە ڕاستەهێڵەکە ستوونییە: '+m('x = 2')+'.<br>هەموو خاڵەکانی '+m('(2, 0)')+' ، '+m('(2, −1)')+' و '+m('(2, 3)')+' ، '+m('x = 2')+' یان هەیە.'},
+    /* ---- page 118 ---- */
+    {p:[118,41],t:'dom',
+      q:'بواری نەخشەی '+m('f(x) = '+fr('x','|x| + 4'))+' کامەیە؟',
+      o:[O(m('R'),1),O(m('R − {4}')),O(m('R − {±4}')),O(m('R − {−2}'))],
+      e:m('|x| + 4 ≥ 4 > 0')+' هەمیشە، کەواتە خوارەوەی کەرتەکە هەرگیز سفر نابێت.<br>بوار: '+m('R')+'.'},
+    {p:[118,42],t:'dom',
+      q:'بواری نەخشەی '+m('f(x) = '+fr('x','|x| − 4'))+' کامەیە؟',
+      o:[O(m('R')),O(m('R − {4}')),O(m('R − {±4}'),1),O(m('R − {−2}'))],
+      e:m('|x| − 4 = 0')+' واتە '+m('x = 4')+' یان '+m('x = −4')+'.<br>ئەم دوو بەهایە دەردەکرێن: '+m('R − {±4}')+'.'},
+    {p:[118,43],t:'dom',
+      q:'ژمارەی یەکتربڕینە ناسۆییەکانی نەخشەی '+m('f(x) = '+fr('x'+sup('2')+' − 4x + 3','x − 1'))+' چەندە؟',
+      o:[O(m('1'),1),O(m('2')),O(m('3')),O(NO,0,1)],
+      e:m('x'+sup('2')+' − 4x + 3 = (x − 1)(x − 3)')+'.<br>'+m('f(x) = x − 3')+' بۆ '+m('x ≠ 1')+'.<br>'+m('f(x) = 0')+' دەدات '+m('x = 3')+' کە لە بواری نەخشەکەدایە. '+m('x = 1')+' لە بوارەکەدا نییە.<br>کەواتە تەنها یەک یەکتربڕینی ناسۆیی هەیە.'},
+    {p:[118,44],t:'dom',
+      q:'ژمارەی یەکتربڕینە ناسۆییەکانی نەخشەی '+m('f(x) = '+fr('x'+sup('3')+' − 9x','sin x'))+' چەندە؟',
+      o:[O(m('1')),O(m('2'),1),O(m('3')),O(NO,0,1)],
+      e:m('x'+sup('3')+' − 9x = x(x − 3)(x + 3)')+' ، کەواتە '+m('x = 0')+' ، '+m('x = 3')+' ، '+m('x = −3')+'.<br>بەڵام '+m('sin 0 = 0')+' ، کەواتە '+m('x = 0')+' لە بواردا نییە.<br>'+m('sin(±3) ≠ 0')+' چونکە '+m('3')+' چەند جارێکی '+m('π')+' نییە. کەواتە '+m('x = 3')+' و '+m('x = −3')+' دەمێننەوە: دوو یەکتربڕین.'},
+    {p:[118,45],t:'fn',
+      q:m('a')+' و '+m('b')+' بدۆزەرەوە کاتێک نەخشەی '+m('f(x) = ax'+sup('2')+' + b')+' بە هەردوو خاڵی '+m('(0, −2)')+' و '+m('(1, 4)')+' دا دەڕوات.',
+      o:[O(m('a = 6 , b = 2')),O(m('a = −6 , b = −2')),O(m('a = 6 , b = −2'),1),O(m('a = −6 , b = 2'))],
+      e:m('f(0) = b = −2')+'.<br>'+m('f(1) = a + b = 4')+' ، '+m('a − 2 = 4')+' ، '+m('a = 6')+'.'},
+    {p:[118,46],t:'fn',qg:G.q46,
+      q:'وێنەی ڕوونکردنەوەی بەرامبەر نەخشەی '+m('f(x) = ax'+sup('2')+' + bx + c')+' دەنوێنێت. بەهای '+m('a')+' ، '+m('b')+' و '+m('c')+' کامەیە؟',
+      o:[O(m('a = −1 , b = −2 , c = 3'),1),O(m('a = 1 , b = −2 , c = −3')),O(m('a = −1 , b = 2 , c = 3')),O(m('a = −1 , b = −2 , c = −3'))],
+      e:'سەری برگە '+m('(−1, 4)')+' یە، کەواتە '+m('f(x) = a(x + 1)'+sup('2')+' + 4')+'.<br>بە '+m('(0, 3)')+' دا: '+m('a + 4 = 3')+' ، '+m('a = −1')+'.<br>'+m('f(x) = −(x'+sup('2')+' + 2x + 1) + 4 = −x'+sup('2')+' − 2x + 3')+'.<br>پشکنین: '+m('f(−3) = −9 + 6 + 3 = 0')+' ✓'},
+    {p:[118,47],t:'fn',
+      q:'درێژی لاکێشەیەک '+m('3 m')+' لە دوو ئەوەندەی پانییەکەی کەمترە. کام نەخشە ڕووبەری لاکێشەکە بە پێی پانییەکەی ('+m('x')+') دەنوێنێت؟',
+      o:[O(m('f(x) = x'+sup('2'))),O(m('f(x) = 2x'+sup('2')+' − 3x'),1),O(m('f(x) = 2x'+sup('2')+' − x')),O(m('f(x) = x'+sup('2')+' + 3x'))],
+      e:'پانی = '+m('x')+' ، درێژی = '+m('2x − 3')+'.<br>ڕووبەر = درێژی × پانی = '+m('x(2x − 3) = 2x'+sup('2')+' − 3x')+'.'},
+    {p:[118,48],t:'fn',
+      q:'لە سێگۆشەیەکی گۆشە ڕاستدا، درێژی لای گەورەی دوو لای گۆشەکە '+m('3 m')+' لە لای بچووکەکەی زیاترە. نەخشەیەک بنووسە کە ڕووبەری سێگۆشەکە بە پێی درێژی لای بچووکەکەی ('+m('x')+') دەنوێنێت.',
+      o:[O(m('f(x) = x(x + 3)')),O(m('f(x) = '+fr('1','2')+'x(x + 3)'),1),O(m('f(x) = '+fr('1','2')+'(x + 3)')),O(m('f(x) = '+fr('1','2')+'x(x − 3)'))],
+      e:'دوو لای گۆشە ڕاستەکە: '+m('x')+' و '+m('x + 3')+'.<br>ڕووبەر = '+m(fr('1','2'))+' × لای یەکەم × لای دووەم.<br>'+m('f(x) = '+fr('1','2')+'x(x + 3)')+'.'},
+    {p:[118,49],t:'eq',lettered:1,
+      q:'ئەگەر دووری خاڵی '+m('(1, −1)')+' لە ڕاستەهێڵی '+m('x − y + c = 0')+' یەکسان بێت بە '+m(rad('2'))+' ، بەهای '+m('c')+' چەندە؟',
+      o:[O(m('0')),O(m('2')),O(m('−4')),R(function(L){return [L(0),L(2)].sort().join(' و ')+' هەردووکیان';},1)],
+      e:m('d = '+fr('|1 − (−1) + c|',rad('1 + 1'))+' = '+fr('|2 + c|',rad('2'))+' = '+rad('2'))+'.<br>'+m('|2 + c| = 2')+' ، کەواتە '+m('c = 0')+' یان '+m('c = −4')+'.<br>کەواتە {&0,2} هەردووکیان ڕاستن.'}
+  ]);
+
+  /* ======================================================================
+     Chapter 2 (limits and continuity), book pages 205-209
+     ====================================================================== */
+  TF.forEach(function(x){x.c=1;});
+  QS.forEach(function(x){x.c=1;});
+  [['lim','ژماردنی لیمیت'],['sq','تیۆرەمی ساندویچ'],['tbl','خشتەی بەهاکان'],['cont','بەردەوامی و پچڕان'],['asy','دەرکەناری ستوونی']].forEach(function(t){TOPICS.push({id:t[0],n:t[1],c:2});});
+
+  var NOEX='بوونی نییە',OTH='جگە لەمانە',INF='+∞',NINF='−∞';
+  function LM(c){return 'lim'+sub('x→'+c);}
+  function tbl(xs,ys){
+    var r='<tr><th>x</th><th>y</th></tr>';
+    xs.forEach(function(x,i){r+='<tr><td>'+x+'</td><td>'+ys[i]+'</td></tr>';});
+    return '<div class="tbw"><table class="tb">'+r+'</table></div>';
+  }
+  var T26=function(){return tbl(['−0.1','−0.01','−0.001','−0.0001','0','0.0001','0.001','0.01','0.1'],['0.9','0.99','0.999','0.9999','؟','1.0001','1.001','1.01','1.1']);};
+  var T27=function(){return tbl(['0.75','0.9','0.99','0.999','1','1.001','1.01','1.1','1.25'],['2.313','2.710','2.970','2.997','؟','3.003','3.030','3.310','3.813']);};
+  var FPW=function(v){return ml('f(x) = '+pw([[fr(rad('2 − x')+' − '+rad('x'),'x − 1'),'x ≠ 1'],[v,'x = 1']]));};
+
+  var QS2=[
+    /* ---- page 205 ---- */
+    {p:[205,1],t:'lim',
+      q:'کام لەمانەی خوارەوە هەڵەیە؟',
+      o:[O(m(LM('0')+' '+fr('2x'+sup('2')+' − tan 3x','sin 4x − 3x'+sup('2'))+' = −'+fr('3','4'))),
+         O(m(LM('0')+' '+fr('x',rad('x + 1')+' − '+rad('1 − x'))+' = 1')),
+         O(m(LM('0⁺')+' '+fr('2x − 1','x')+' = −∞')),
+         O(m(LM('π')+' [x − π] = −1'),1)],
+      e:'ئەوەی هەڵەیە '+m(LM('π')+' [x − π]')+' ە: لە لای چەپ '+m('[x − π] = −1')+' و لە لای ڕاست '+m('[x − π] = 0')+' ، کەواتە لیمیتەکە بوونی نییە.<br>ئەوانی تر ڕاستن:<br>'+m(fr('−3x','4x')+' = −'+fr('3','4'))+'<br>'+m(fr('x('+rad('x + 1')+' + '+rad('1 − x')+')','2x')+' → 1')+'<br>'+m(fr('2x − 1','x')+' → −∞')+' کاتێک '+m('x → 0⁺')+'.'},
+    {p:[205,2],t:'asy',
+      q:'نەخشەی '+m('f(x) = '+fr('x'+sup('2')+' − bx + 4','ax + 2'))+' دەرکەناری ستوونیی لە '+m('x = −1')+' هەیە و سفری لە '+m('x = 2')+' دایە. '+m('f(a'+sup('3')+') − f(−b)')+' بدۆزەرەوە.',
+      o:[O(m('−8')),O(m('0')),O(m('8'),1),O(NONEP,0,1)],
+      e:'دەرکەنار لە '+m('x = −1')+': '+m('ax + 2 = 0')+' ، '+m('−a + 2 = 0')+' ، '+m('a = 2')+'.<br>سفر لە '+m('x = 2')+': '+m('4 − 2b + 4 = 0')+' ، '+m('b = 4')+'.<br>'+m('f(x) = '+fr('x'+sup('2')+' − 4x + 4','2x + 2'))+'.<br>'+m('f(a'+sup('3')+') = f(8) = '+fr('36','18')+' = 2')+' و '+m('f(−b) = f(−4) = '+fr('36','−6')+' = −6')+'.<br>'+m('2 − (−6) = 8')},
+    {p:[205,3],t:'cont',
+      q:'کام لەم نەخشانە بە پێی تیۆرەمی بەهای نێوان دڵنیامان دەکاتەوە کە '+m('f(x) = 0')+' ڕەگێکی هەیە لە نێوان '+m('−1')+' و '+m('2')+'؟',
+      o:[O(m('f(x) = 3(x − 1)'+sup('2'))),O(m('f(x) = '+fr('x'+sup('2')+' − 4','x'))),O(m('f(x) = '+fr(rad('x + 5'),'1 − x'))),O(m('f(x) = '+fr('2x + 1','x − 4')),1)],
+      e:'پێویستە نەخشەکە لەسەر '+m('[−1, 2]')+' بەردەوام بێت و بەهاکانی لە دوو سەری ماوەکە نیشانەیان جیاواز بێت.<br>'+m('f(x) = '+fr('2x + 1','x − 4'))+': تەنها لە '+m('x = 4')+' پچڕاوە، '+m('f(−1) = 0.2 > 0')+' و '+m('f(2) = −2.5 < 0')+'.<br>یەکەم: هەردوو سەر ئەرێنین ('+m('12')+' و '+m('3')+'). دووەم لە '+m('x = 0')+' پچڕاوە. سێیەم لە '+m('x = 1')+' پچڕاوە.'},
+    {p:[205,5],t:'cont',
+      q:'کام لەم جووتە نەخشانە لە هەموو شوێنێکدا یەکسانن جگە لە '+m('x = 1')+'؟',
+      o:[O(ml('f(x) = '+fr('x'+sup('2')+' − 4','x − 2')+'<br>g(x) = x + 2')),
+         O(ml('f(x) = '+fr('x − 1',rad('x')+' − 1')+'<br>g(x) = '+rad('x')+' + 1'),1),
+         O(ml('f(x) = '+fr('x'+sup('3')+' − 1','x − 1')+'<br>g(x) = x'+sup('2')+' − x + 1')),
+         O(ml('f(x) = '+fr('x'+sup('2')+' − 1','x + 1')+'<br>g(x) = x − 1'))],
+      e:'بۆ '+m('x ≥ 0')+' و '+m('x ≠ 1')+':<br>'+m(fr('x − 1',rad('x')+' − 1')+' = '+fr('('+rad('x')+' − 1)('+rad('x')+' + 1)',rad('x')+' − 1'))+'<br>'+m('= '+rad('x')+' + 1')+'<br>تەنها لە '+m('x = 1')+' پێناسە نەکراوە.<br>جووتی یەکەم لە '+m('x = 2')+' جیاوازە، و دواییەکە لە '+m('x = −1')+'. جووتی سێیەم یەکسان نییە: '+m(fr('x'+sup('3')+' − 1','x − 1')+' = x'+sup('2')+' + x + 1')+'.'},
+    {p:[205,6],t:'cont',lettered:1,
+      q:'بەهای '+m('k')+' بدۆزەرەوە بۆ ئەوەی نەخشەی '+ml('f(x) = '+pw([['−6x − 12','x < −3'],['k'+sup('2')+' − 5k','x = −3'],['6','x > −3']]))+' لە '+m('x = −3')+' دا بەردەوام بێت.',
+      o:[O(m('k = 6')),O(m('k = −1')),O(m('k = 0')),R(function(L){return [L(0),L(1)].sort().join(' و ')+' هەردووکیان';},1)],
+      e:'لای چەپ: '+m('−6(−3) − 12 = 6')+' و لای ڕاست: '+m('6')+' ، کەواتە لیمیت '+m('= 6')+'.<br>بۆ بەردەوامی: '+m('k'+sup('2')+' − 5k = 6')+' ، '+m('(k − 6)(k + 1) = 0')+' ، کەواتە '+m('k = 6')+' یان '+m('k = −1')+'.<br>کەواتە {&0,1} هەردووکیان ڕاستن.'},
+    {p:[205,7],t:'asy',
+      q:'دەرکەناری ستوونییەکانی نەخشەی '+m('f(x) = '+fr('3','sin '+fr('πx','2')))+' بدۆزەرەوە.',
+      o:[O(m('x = nπ , n ∈ I')),O(m('x = 2n , n ∈ I'),1),O(m('x = π + 2n , n ∈ I')),O(m('x = 2nπ , n ∈ I'))],
+      e:'دەرکەنار لەو شوێنانەدایە کە دەرەکەکە سفر دەبێت: '+m('sin '+fr('πx','2')+' = 0')+' ، '+m(fr('πx','2')+' = nπ')+' ، کەواتە '+m('x = 2n')+'.'},
+    {p:[205,8],t:'lim',
+      q:'ئەگەر '+m(LM('2')+' '+fr('4 − x'+sup('2'),'sin(2 − x)')+' = L')+' بێت، هاوکێشەی ئەو ڕاستەهێڵە بدۆزەرەوە کە بە خاڵی '+m('(1, L)')+' دا دەڕوات و ستوونە لەسەر تەوەرەی '+m('y')+'.',
+      o:[O(m('x = 1')),O(m('y = 1')),O(m('y = 4'),1),O(m('y = 2'))],
+      e:m('4 − x'+sup('2')+' = (2 − x)(2 + x)')+' ، کەواتە '+m(fr('(2 − x)(2 + x)','sin(2 − x)')+' → 1 · 4 = 4')+' ، '+m('L = 4')+'.<br>ڕاستەهێڵی ستوون لەسەر تەوەرەی '+m('y')+' ناسۆییە و بە '+m('(1, 4)')+' دا دەڕوات: '+m('y = 4')+'.'},
+    {p:[205,9],t:'lim',
+      q:'ئەنجامی '+m(LM('0⁺')+' '+fr('1 − cos'+sup('2')+' √x','2x'))+' بدۆزەرەوە.',
+      o:[O(m('2')),O(m(fr('1','2')),1),O(m('1')),O(m('0'))],
+      e:m('1 − cos'+sup('2')+' √x = sin'+sup('2')+' √x')+'.<br>'+m(fr('sin'+sup('2')+' √x','2x')+' = '+fr('1','2')+'('+fr('sin √x','√x')+')'+sup('2'))+'<br>'+m('→ '+fr('1','2')+' · 1 = '+fr('1','2'))},
+    {p:[205,10],t:'lim',
+      q:'ئەگەر '+m(LM('c')+' '+fr(fr('1','x + 4')+' − '+fr('1','4'),'x')+' = −'+fr('1','16'))+' بێت، بەهای '+m('c')+' چەندە؟',
+      o:[O(m('c = 4')),O(m('c = 0'),1),O(m('c = '+fr('1','2'))),O(m('c = '+fr('1','4')))],
+      e:m(fr('1','x + 4')+' − '+fr('1','4')+' = '+fr('−x','4(x + 4)'))+' ، کەواتە دابەشی '+m('x')+' دەکاتە '+m(fr('−1','4(x + 4)'))+'.<br>کاتێک '+m('x → c')+': '+m(fr('−1','4(c + 4)')+' = −'+fr('1','16'))+' ، '+m('c + 4 = 4')+' ، '+m('c = 0')+'.'},
+    /* ---- page 206 ---- */
+    {p:[206,11],t:'lim',
+      q:'ئەگەر '+m(LM('0')+' f(x) = +∞')+' و '+m(LM('0')+' g(x) = +∞')+' بێت، بەڵام '+m(LM('0')+'(f(x) − g(x)) ≠ 0')+' ، کام جووتە f و g ڕاستە؟',
+      o:[O(ml('f(x) = '+fr('1','|x|')+'<br>g(x) = '+fr('−1','|x|'))),
+         O(ml('f(x) = '+fr('1','|x|')+'<br>g(x) = '+fr('1','|x|')+' + 1'),1),
+         O(ml('f(x) = '+fr('1','|x|')+'<br>g(x) = '+fr('1','|x|'))),
+         O(OTH,0,1)],
+      e:'پێویستە هەردووکیان بۆ '+m('+∞')+' بچن و جیاوازییەکەیان سفر نەبێت.<br>دووەم: '+m('f − g = −1 ≠ 0')+' و هەردووکیان '+m('+∞')+' ن.<br>سێیەم: '+m('f − g = 0')+'. یەکەم: '+m('g')+' بۆ '+m('−∞')+' دەچێت.'},
+    {p:[206,12],t:'lim',
+      q:'ئەنجامی '+m(LM('0')+' '+fr(rad('1 − cos'+sup('2')+' x'),'sin x'))+' بدۆزەرەوە.',
+      o:[O(m('1')),O(m('−1')),O(m('0')),O(NOEX,1,1)],
+      e:m(rad('1 − cos'+sup('2')+' x')+' = √(sin'+sup('2')+' x) = |sin x|')+'.<br>کەواتە '+m(fr('|sin x|','sin x'))+': لە '+m('x → 0⁺')+' دەکاتە '+m('1')+' و لە '+m('x → 0⁻')+' دەکاتە '+m('−1')+'. لیمیتی لای چەپ و ڕاست جیاوازن، بۆیە لیمیت بوونی نییە.'},
+    {p:[206,13],t:'lim',
+      q:'ئەگەر '+m('f(x) = '+fr('1','x'))+' و '+m('g(x) = cos '+fr('2','x'))+' بێت، '+m(LM('0')+' '+fr('g(x)','f(x)'))+' چەندە؟',
+      o:[O(m('0'),1),O(m('1')),O(m('−1')),O(NOEX,0,1)],
+      e:m(fr('g(x)','f(x)')+' = x cos '+fr('2','x'))+'. چونکە '+m('−1 ≤ cos '+fr('2','x')+' ≤ 1')+' ، دەبێت '+m('−|x| ≤ x cos '+fr('2','x')+' ≤ |x|')+'.<br>هەردوو سەر بۆ '+m('0')+' دەچن، کەواتە بە تیۆرەمی ساندویچ لیمیت '+m('= 0')+'.'},
+    {p:[206,14],t:'lim',
+      q:'کام لەم نەخشانە '+m(LM('0')+' f(x) = '+fr('1','3'))+' جێبەجێ دەکات؟',
+      o:[O(m('f(x) = '+fr('sin x','tan 3x')),1),O(m('f(x) = '+fr('tan 3x','sin x'))),O(m('f(x) = '+fr('sin 4x','sin 3x'))),O(m('f(x) = '+fr('sin x','cos 3x')))],
+      e:m(fr('sin x','tan 3x')+' → '+fr('x','3x')+' = '+fr('1','3'))+'.<br>'+m(fr('tan 3x','sin x')+' → 3')+' ، '+m(fr('sin 4x','sin 3x')+' → '+fr('4','3'))+' ، '+m(fr('sin x','cos 3x')+' → '+fr('0','1')+' = 0')+'.'},
+    {p:[206,15],t:'asy',
+      q:'ئەگەر '+m('h(x) = ax + b')+' نەخشەیەکی هێڵی بێت ('+m('a ≠ 0')+')، ژمارەی دەرکەناری ستوونییەکانی '+m('f(x) = '+fr('h(x)','x'+sup('2')+' − 1'))+' چەندە؟',
+      o:[O(m('1')),O(m('2')),O('1 یان 2',1),O(OTH,0,1)],
+      e:m('x'+sup('2')+' − 1 = (x − 1)(x + 1)')+' دوو سفری هەیە: '+m('x = 1')+' و '+m('x = −1')+'.<br>ئەگەر '+m('h')+' ڕەگی لە یەکێکیان هەبێت (بۆ نموونە '+m('h = x − 1')+') ئەو دەرکەنارە دەبێتە کون و تەنها یەکێک دەمێنێتەوە.<br>ئەگەر نا هەردووکیان دەمێننەوە. کەواتە 1 یان 2.'},
+    {p:[206,16],t:'asy',
+      q:'ئەگەر '+m('f(x) = '+fr('x','sin x'))+' بێت، دەرکەناری ستوونییەکانی '+m('f(x)')+' کامەیە؟',
+      o:[O(m('x = nπ , n ∈ I')),O(m('x = nπ , n ∈ I , n ≠ 0'),1),O(m('x = '+fr('π','2')+' + nπ , n ∈ I')),O(m('x = '+fr('1','2')+' + n , n ∈ I'))],
+      e:'دەرکەنار دەبێت کاتێک '+m('sin x = 0')+' ، واتە '+m('x = nπ')+'.<br>بەڵام لە '+m('x = 0')+' : '+m(fr('x','sin x')+' → 1')+' ، لیمیتەکە هەیە و دەرکەنار نییە. کەواتە '+m('n ≠ 0')+'.'},
+    {p:[206,17],t:'cont',
+      q:'بەهای '+m('a')+' چەندە بۆ ئەوەی نەخشەی '+ml('f(x) = '+pw([['|x| sin '+fr('1','x'),'x ≠ 0'],['a + 1','x = 0']]))+' لە '+m('x = 0')+' دا بەردەوام بێت؟',
+      o:[O(m('a = −2')),O(m('a = 0')),O(m('a = 2')),O(m('a = −1'),1)],
+      e:m('−|x| ≤ |x| sin '+fr('1','x')+' ≤ |x|')+' ، کەواتە لیمیت لە '+m('0')+' دەکاتە '+m('0')+'.<br>بۆ بەردەوامی دەبێت '+m('f(0) = 0')+' ، واتە '+m('a + 1 = 0')+' ، '+m('a = −1')+'.'},
+    {p:[206,18],t:'lim',
+      q:'ئەنجامی '+m(LM('−2')+' |'+fr('x','x'+sup('2')+' − 4')+'|')+' بدۆزەرەوە.',
+      o:[O(m(NINF)),O(m(INF),1),O(m('0')),O(OTH,0,1)],
+      e:'کاتێک '+m('x → −2')+': '+m('|x| → 2')+' و '+m('x'+sup('2')+' − 4 → 0')+'. چونکە بەهای ڕەهایە، کەرتەکە هەمیشە ئەرێنییە: '+m(fr('2','0⁺')+' = +∞')+'.'},
+    {p:[206,19],t:'asy',
+      q:'کام لەم نەخشانە دەرکەناری ستوونیی لە '+m('x = −2')+' هەیە و سفری لە '+m('x = 4')+' دایە؟',
+      o:[O(m('f(x) = '+fr('x − 4','x'+sup('2')+' − 2x − 8'))),O(m('f(x) = '+fr('x'+sup('2')+' − 4x','x'+sup('2')+' + 2x')),1),O(m('f(x) = '+fr('x + 4','x'+sup('2')+' + 2x'))),O(m('f(x) = '+fr('x + 4','x'+sup('2')+' − 2x')))],
+      e:m(fr('x'+sup('2')+' − 4x','x'+sup('2')+' + 2x')+' = '+fr('x(x − 4)','x(x + 2)')+' = '+fr('x − 4','x + 2'))+': دەرکەنار لە '+m('x = −2')+' و سفر لە '+m('x = 4')+'.<br>یەکەم دەبێتە '+m(fr('1','x + 2'))+' و لە '+m('x = 4')+' کونە نەک سفر. سێیەم و چوارەم سفریان '+m('x = −4')+' ە.'},
+    {p:[206,20],t:'lim',
+      q:'ئەگەر '+m('f(x) = 2x'+sup('2'))+' و '+m('g(x) = x − 3')+' بێت و '+m(LM('2')+' f(g(x)) = a + 2')+' بێت، بەهای '+m('a')+' چەندە؟',
+      o:[O(m('a = 0'),1),O(m('a = −2')),O(m('a = 2')),O(m('a = 4'))],
+      e:m('f(g(x)) = 2(x − 3)'+sup('2'))+'.<br>کاتێک '+m('x → 2')+': '+m('2(2 − 3)'+sup('2')+' = 2')+' ، کەواتە '+m('a + 2 = 2')+' ، '+m('a = 0')+'.'},
+    {p:[206,21],t:'cont',
+      q:'کام لەم نەخشانە لە '+m('x = 4')+' دا پچڕاوە و پچڕانەکەی لابردنییە، و لە '+m('x = −4')+' دا پچڕاوە و پچڕانەکەی ناڵابردنییە؟',
+      o:[O(m('f(x) = '+fr('x'+sup('2')+' + 16','32 − 2x'+sup('2')))),O(m('f(x) = '+fr('x'+sup('2')+' − 16','32 − 2x'+sup('2')))),O(m('f(x) = '+fr('x'+sup('2')+' − 5x + 4','32 − 2x'+sup('2'))),1),O(m('f(x) = '+fr('x'+sup('2')+' + 8x + 16','32 − 2x'+sup('2'))))],
+      e:m('32 − 2x'+sup('2')+' = 2(4 − x)(4 + x)')+'.<br>سێیەم: '+m('x'+sup('2')+' − 5x + 4 = (x − 1)(x − 4)')+' ، کەواتە '+m('f = '+fr('−(x − 1)','2(x + 4)'))+'. بەهۆی '+m('(x − 4)')+' ەوە لە '+m('x = 4')+' کون دەبێت (لابردنی)، و '+m('(x + 4)')+' نامێنێتەوە، کەواتە لە '+m('x = −4')+' دەرکەنار دەبێت (ناڵابردنی).<br>چوارەم پێچەوانەیە. دووەم لە هەردوو شوێن لابردنییە. یەکەم لە هەردوو شوێن ناڵابردنییە.'},
+    /* ---- page 207 ---- */
+    {p:[207,22],t:'asy',
+      q:'خاڵەکانی پچڕانی نەخشەی '+m('f(x) = '+fr('1','sin(π − x)'))+' کامەیە؟',
+      o:[O(m('x = n , n ∈ I')),O(m('x = nπ , n ∈ I'),1),O(m('x = n + '+fr('1','2')+' , n ∈ I')),O(m('x = nπ + '+fr('π','2')+' , n ∈ I'))],
+      e:m('sin(π − x) = sin x')+'. نەخشەکە پچڕاوە کاتێک دەرەکەکە سفر بێت: '+m('sin x = 0')+' ، واتە '+m('x = nπ')+'.'},
+    {p:[207,24],t:'lim',
+      q:'ئەنجامی '+m(LM('π/6')+' '+fr('√6 x − '+fr('π','√6'),'sin(x − '+fr('π','6')+')'))+' بدۆزەرەوە.',
+      o:[O(m('√6'),1),O(m(fr('π','6'))),O(m(fr('π','√6'))),O(m(fr('1','√6')))],
+      e:m(fr('π','√6')+' = '+fr('√6 π','6'))+' ، کەواتە سەرەوە '+m('= √6(x − '+fr('π','6')+')')+'.<br>'+m('t = x − '+fr('π','6')+' → 0')+' : '+m(fr('√6 t','sin t')+' → √6')+'.'},
+    {p:[207,25],t:'lim',
+      q:'ئەگەر '+m(LM('c')+' '+fr(fr('1','x')+' + '+fr('1','x + 2'),'x + 1')+' = −2')+' بێت، بەهای '+m('c')+' چەندە؟',
+      o:[O(m('c = 0')),O(m('c = 1')),O(m('c = −1'),1),O(m('c = −2'))],
+      e:m(fr('1','x')+' + '+fr('1','x + 2')+' = '+fr('2(x + 1)','x(x + 2)'))+' ، دابەشی '+m('(x + 1)')+' دەکاتە '+m(fr('2','x(x + 2)'))+'.<br>لە '+m('c = −1')+': '+m(fr('2','(−1)(1)')+' = −2')+' ✓'},
+    {p:[207,26],t:'tbl',qg:T26,
+      q:'بە پێی خشتەی بەهاکانی خوارەوە، '+m(LM('0')+' f(x)')+' دەکاتە:',
+      o:[O(m('−1')),O(m('1'),1),O(m('0')),O(m('3'))],
+      e:'کاتێک '+m('x')+' لە هەردوو لاوە نزیک دەبێتەوە لە '+m('0')+' ، بەهای '+m('y')+' نزیک دەبێتەوە لە '+m('1')+' ('+m('0.9999')+' لە چەپ و '+m('1.0001')+' لە ڕاست). بەهای '+m('f(0)')+' نادیارە، بەڵام لیمیت پێویستی پێی نییە.'},
+    {p:[207,27],t:'tbl',qg:T27,
+      q:'بە پێی خشتەی بەهاکانی خوارەوە، '+m(LM('1')+' f(x)')+' دەکاتە:',
+      o:[O(m('−1')),O(m('1')),O(m('0')),O(m('3'),1)],
+      e:'کاتێک '+m('x')+' لە هەردوو لاوە نزیک دەبێتەوە لە '+m('1')+' ، بەهای '+m('y')+' نزیک دەبێتەوە لە '+m('3')+' ('+m('2.997')+' لە چەپ و '+m('3.003')+' لە ڕاست).'},
+    {p:[207,28],t:'cont',
+      q:'نەخشەی '+m('f(x) = '+fr('√(2 − x) − √x','x − 1'))+' لە '+m('x = 1')+' پێناسە نەکراوە. کام دووبارە پێناسەکردنەوە نەخشەکە لە '+m('x = 1')+' دا بەردەوام دەکات؟',
+      o:[O(FPW('1')),O(FPW('0')),O(FPW('√2')),O(FPW('−1'),1)],
+      e:'دەبێت '+m('f(1)')+' یەکسان بێت بە لیمیتی نەخشەکە لە '+m('x = 1')+'.<br>ضربکردن لە هاوتای سەرەوە:<br>'+m(fr('(2 − x) − x','(x − 1)(√(2 − x) + √x)'))+'<br>'+m('= '+fr('−2','√(2 − x) + √x'))+'<br>کاتێک '+m('x → 1')+': '+m(fr('−2','1 + 1')+' = −1')+'. کەواتە '+m('f(1) = −1')+'.'},
+    {p:[207,29],t:'cont',
+      q:'بەهای '+m('a')+' و '+m('b')+' بدۆزەرەوە بۆ ئەوەی نەخشەی '+ml('f(x) = '+pw([['3','x ≤ 1'],['ax + 3','1 < x ≤ 4'],['bx + 1','x > 4']]))+' بەردەوام بێت.',
+      o:[O(m('a = 0 , b = −2')),O(m('a = 0 , b = 2')),O(m('a = 0 , b = '+fr('1','2')),1),O(m('a = 0 , b = −'+fr('1','2')))],
+      e:'لە '+m('x = 1')+': '+m('a(1) + 3 = 3')+' ، کەواتە '+m('a = 0')+'.<br>لە '+m('x = 4')+': '+m('a(4) + 3 = 3')+' و دەبێت '+m('4b + 1 = 3')+' ، کەواتە '+m('b = '+fr('1','2'))+'.'},
+    {p:[207,30],t:'sq',
+      q:'بە پێی تیۆرەمی ساندویچ، '+m(LM('0')+' f(x)')+' بدۆزەرەوە ئەگەر: '+ml('7 − '+fr('sin 2x','x')+' ≤ f(x) ≤ 3 + '+fr('tan 2x','x')),
+      o:[O(m('7')),O(m('5'),1),O(m('3')),O(m('0'))],
+      e:m(fr('sin 2x','x')+' → 2')+' ، کەواتە لای چەپ: '+m('7 − 2 = 5')+'.<br>'+m(fr('tan 2x','x')+' → 2')+' ، کەواتە لای ڕاست: '+m('3 + 2 = 5')+'.<br>هەردوو سەر '+m('5')+' ن، کەواتە '+m(LM('0')+' f(x) = 5')+'.'},
+    /* ---- page 208 ---- */
+    {p:[208,31],t:'sq',
+      q:'بە پێی تیۆرەمی ساندویچ، '+m(LM('4')+' f(x)')+' بدۆزەرەوە ئەگەر: '+ml('3 − ('+fr('1','4')+'x − 1)'+sup('3')+' ≤ f(x)<br>f(x) ≤ 3 + ('+fr('1','4')+'x − 1)'+sup('3')),
+      o:[O(m('4')),O(m('2')),O(m('3'),1),O(m('0'))],
+      e:'لە '+m('x = 4')+': '+m(fr('1','4')+'(4) − 1 = 0')+' ، کەواتە هەردوو سەر دەکەنە '+m('3')+'. بە تیۆرەمی ساندویچ '+m(LM('4')+' f(x) = 3')+'.'},
+    {p:[208,32],t:'sq',
+      q:'بە پێی تیۆرەمی ساندویچ، '+m(LM('0')+' f(x)')+' بدۆزەرەوە ئەگەر: '+ml('−e'+sup('x')+' − e ≤ f(x) ≤ |4x| − 1 − e'),
+      o:[O(m('−1 + e')),O(m('−1 − e'),1),O(m('−e')),O(m('0'))],
+      e:'لە '+m('x → 0')+': لای چەپ '+m('−e'+sup('0')+' − e = −1 − e')+' و لای ڕاست '+m('|0| − 1 − e = −1 − e')+'.<br>کەواتە '+m(LM('0')+' f(x) = −1 − e')+'.'},
+    {p:[208,33],t:'sq',
+      q:'بە پێی تیۆرەمی ساندویچ، '+m(LM('1')+' f(x)')+' بدۆزەرەوە ئەگەر: '+ml('cos 2πx ≤ f(x) ≤ 4x'+sup('2')+' − 8x + 5'),
+      o:[O(m('5')),O(m('1'),1),O(m('−1')),O(m('0'))],
+      e:'لە '+m('x = 1')+': لای چەپ '+m('cos 2π = 1')+' و لای ڕاست '+m('4 − 8 + 5 = 1')+'.<br>کەواتە '+m(LM('1')+' f(x) = 1')+'.'},
+    {p:[208,34],t:'cont',
+      q:'بەهای '+m('a')+' و '+m('b')+' بدۆزەرەوە بۆ ئەوەی نەخشەی '+m('f(x)')+' ی خوارەوە بەردەوام بێت:<br>'+ml(pw([['2x − 1','−3 < x < 5'],['x'+sup('2')+' + ax + b','|x − 1| ≥ 4']])),
+      o:[O(m('a = −2 , b = 13')),O(m('a = 0 , b = −16'),1),O(m('a = −5 , b = 11')),O(m('a = 10 , b = −14'))],
+      e:m('|x − 1| ≥ 4')+' واتە '+m('x ≤ −3')+' یان '+m('x ≥ 5')+'. دەبێت لە '+m('x = −3')+' و '+m('x = 5')+' بەردەوام بێت.<br>'+m('x = −3')+': '+m('2(−3) − 1 = −7 = 9 − 3a + b')+' ، واتە '+m('−3a + b = −16')+'.<br>'+m('x = 5')+': '+m('2(5) − 1 = 9 = 25 + 5a + b')+' ، واتە '+m('5a + b = −16')+'.<br>لێدەرکردنیان: '+m('8a = 0')+' ، '+m('a = 0')+' ، '+m('b = −16')+'.'},
+    {p:[208,35],t:'cont',
+      q:'ئەگەر '+m('f(x) = '+fr('1 − x','x + 1'))+' بێت، لە کام ماوەدا بە پێی تیۆرەمی بەهای نێوان دڵنیاین کە '+m('f(x) = 0')+' ڕەگێکی هەیە؟',
+      o:[O(m('[−3 , 0]')),O(m('[−1 , 0]')),O(m('[0 , 2]'),1),O(m('[−2 , 0]'))],
+      e:'ڕەگەکە '+m('1 − x = 0')+' ، '+m('x = 1')+' ، و ئەو لە '+m('[0, 2]')+' دایە. نەخشەکە لەسەر '+m('[0, 2]')+' بەردەوامە، '+m('f(0) = 1 > 0')+' و '+m('f(2) = −'+fr('1','3')+' < 0')+'.<br>ماوەکانی تر '+m('x = −1')+' لەخۆدەگرن کە نەخشەکە لەوێ پچڕاوە، بۆیە تیۆرەمەکە لێیان ناسەپێت.'},
+    /* ---- page 209 ---- */
+    {p:[209,47],t:'cont',
+      q:'کام لەم نەخشانەی خوارەوە لە '+m('x = 0')+' دا بەردەوامە؟',
+      o:[O(m('f(x) = '+fr('x','|x|'))),O(ml('g(x) = '+pw([['x'+sup('2')+' − 1','x ≤ 0'],['1 − x'+sup('2'),'x > 0']]))),O(m('h(x) = '+fr('|x|','x'))),O(ml('k(x) = '+pw([['x cos '+fr('1','x'),'x ≠ 0'],['0','x = 0']])),1)],
+      e:'نەخشەی '+m('k')+': '+m('|x cos '+fr('1','x')+'| ≤ |x| → 0')+' و '+m('k(0) = 0')+' ، کەواتە بەردەوامە.<br>'+m('f')+' و '+m('h')+' لە '+m('x = 0')+' پێناسە نەکراون. '+m('g')+': لە چەپ '+m('−1')+' و لە ڕاست '+m('1')+' ، کەواتە پچڕاوە.'},
+    {p:[209,48],t:'lim',
+      q:'ئەنجامی '+m(LM('2.1')+' [x + 3.9]')+' بدۆزەرەوە. ('+m('[ ]')+' نەخشەی گەورەترین ژمارەی تەواو دەنوێنێت.)',
+      o:[O(m('5')),O(m('6')),O(m('7')),O(NOEX,1,1)],
+      e:'کاتێک '+m('x → 2.1')+' ، '+m('x + 3.9 → 6')+'.<br>لە چەپەوە '+m('x + 3.9')+' کەمێک لە '+m('6')+' کەمترە، کەواتە '+m('[ ] = 5')+' ؛ لە ڕاستەوە کەمێک لە '+m('6')+' زیاترە، کەواتە '+m('[ ] = 6')+'.<br>لیمیتی لای چەپ و ڕاست جیاوازن، بۆیە لیمیت بوونی نییە.'},
+    {p:[209,49],t:'asy',
+      q:'کام لەم نەخشانە دەرکەناری ستوونیی لە '+m('x = 1')+' دا هەیە؟',
+      o:[O(m('f(x) = '+fr('x'+sup('2')+' − 1','cos πx'))),O(m('f(x) = '+fr('x'+sup('2')+' − 1','x'+sup('3')+' − 1'))),O(m('f(x) = '+fr('x'+sup('2')+' + 1','sin πx')),1),O(m('f(x) = '+fr('x'+sup('2')+' − x − 6','x'+sup('2')+' − 9')))],
+      e:m(fr('x'+sup('2')+' + 1','sin πx'))+': لە '+m('x = 1')+' دەرەکەکە '+m('sin π = 0')+' و سەرەکەکە '+m('2 ≠ 0')+' ، کەواتە دەرکەنارە.<br>'+m(fr('x'+sup('2')+' − 1','cos πx'))+': '+m('cos π = −1 ≠ 0')+'. '+m(fr('x'+sup('2')+' − 1','x'+sup('3')+' − 1')+' = '+fr('x + 1','x'+sup('2')+' + x + 1'))+' ، کون دەبێت نەک دەرکەنار. دواییەکە: دەرەکەکە لە '+m('x = 1')+' دا '+m('−8')+' ە.'},
+    {p:[209,50],t:'cont',
+      q:'کام لەمانەی خوارەوە نەخشەی «هێما» (Sign Function) ە؟',
+      o:[O(m('f(x) = [x]')),O(ml('g(x) = '+pw([['1','x ∈ Q'],['0','x ∉ Q']]))),O(m('h(x) = '+fr('|x|','x'))),O(ml('k(x) = '+pw([[fr('x','|x|'),'x ≠ 0'],['0','x = 0']])),1)],
+      e:'نەخشەی هێما بۆ '+m('x > 0')+' دەکاتە '+m('1')+' ، بۆ '+m('x < 0')+' دەکاتە '+m('−1')+' و بۆ '+m('x = 0')+' دەکاتە '+m('0')+'.<br>'+m('[x]')+' نەخشەی ژمارەی تەواوە. '+m('g')+' نەخشەی ڕێژەییەکانە. '+m('h(x) = '+fr('|x|','x'))+' لە '+m('x ≠ 0')+' هەمان بەهای هێمای هەیە بەڵام لە '+m('x = 0')+' پێناسە نەکراوە.'}
+  ];
+  QS2.forEach(function(x){x.c=2;});
+  QS=QS.concat(QS2);
+
+  /* ---- graph-based and figure-based questions (second photo batch) ---- */
+  [['gr','خوێندنەوەی گراف'],['app','کێشەی بازنە و لاکێشە']].forEach(function(t){TOPICS.push({id:t[0],n:t[1],c:2});});
+  G.q36=function(){return graph({x:[-1,5],y:[-1,5],ticks:1,w:300,h:240,label:'graph of f',
+    segs:[[[0,1],[1,3]],[[1,4],[3,3]],[[3,3],[4,3]]],pts:[{x:0,y:1},{x:1,y:4},{x:3,y:1},{x:4,y:3}],opens:[{x:1,y:3},{x:3,y:3}]});};
+  G.q39=function(){return graph({f:function(x){return x<=2?x*x/2:(x<4?4-x:NaN);},x:[-3,5],y:[-1,3.5],ticks:1,w:300,h:220,label:'graph of f',
+    segs:[[[4,2],[5,2]]],pts:[{x:0,y:2}],opens:[{x:0,y:0},{x:4,y:0},{x:4,y:2}]});};
+  G.q43=function(){return graph({f:function(x){return x===0?NaN:2.5*Math.sin(1/x);},N:2400,x:[-3,5],y:[-3,3],ticks:1,w:300,h:220,label:'oscillating graph near 0'});};
+  G.q44=function(){return graph({f:function(x){return 3/((x+2)*(x+2));},asy:{x:-2},N:900,x:[-5,5],y:[-1,4],ticks:1,w:300,h:220,label:'graph with vertical asymptote x = -2'});};
+  G.circ=function(){
+    var R=5,x=2,b=Math.sqrt(4*R*R-x*x),S=22,c=120;
+    function X(u){return (c+u*S).toFixed(1);}
+    function Y(v){return (c-v*S).toFixed(1);}
+    var s='<svg class="g" viewBox="0 0 240 240" role="img" aria-label="circle with an inscribed rectangle and a triangle on its top side" style="max-width:240px">';
+    s+='<circle class="curve" cx="'+c+'" cy="'+c+'" r="'+(R*S)+'"/>';
+    s+='<rect class="curve" x="'+X(-b/2)+'" y="'+Y(x/2)+'" width="'+(b*S).toFixed(1)+'" height="'+(x*S).toFixed(1)+'"/>';
+    s+='<polygon class="curve" points="'+X(-b/2)+','+Y(x/2)+' '+X(b/2)+','+Y(x/2)+' '+X(0)+','+Y(R)+'"/>';
+    s+='<circle cx="'+c+'" cy="'+c+'" r="2.6" fill="currentColor"/>';
+    s+='<text x="'+(+X(-b/2)+8)+'" y="'+(+Y(0)+4)+'" font-style="italic">x</text>';
+    s+='<text x="'+c+'" y="'+(+Y(-x/2)-6)+'" text-anchor="middle" font-style="italic">b</text>';
+    return s+'</svg>';
+  };
+  function circQ(R,ans,opts){
+    return 'لە وێنەی بەرامبەردا لاکێشەیەک و سێگۆشەیەکی دووڵایەکسان لەناو بازنەیەکدا کێشراون کە نیوتیرەکەی '+m(R+' cm')+' ە. چوار سەری لاکێشەکە لەسەر بازنەکەن؛ بنکەی سێگۆشەکە لای سەرەوەی لاکێشەکەیە و لووتکەکەی لەسەر بازنەکەیە. بەهای '+m('x')+' (بەرزی لاکێشەکە) چەندە بۆ ئەوەی ڕووبەری لاکێشەکە و ڕووبەری سێگۆشەکە یەکسان بن؟';
+  }
+  function circE(R,h,r){
+    return 'با پانی لاکێشەکە '+m('b')+' بێت. قەتری لاکێشەکە قەتری بازنەکەیە: '+m('b'+sup('2')+' + x'+sup('2')+' = '+(2*R)+sup('2'))+'.<br>لووتکەی سێگۆشەکە لەسەر بازنەکەیە و بنکەکەی '+m(fr('x','2'))+' لە سەرووی ناوەندەوەیە، کەواتە بەرزی سێگۆشەکە '+m(h+' − '+fr('x','2'))+' ە.<br>ڕووبەرەکان یەکسان: '+m('b · x = '+fr('1','2')+' · b · ('+h+' − '+fr('x','2')+')')+'<br>'+m('x = '+fr(h,'2')+' − '+fr('x','4'))+' ، '+m(fr('5x','4')+' = '+fr(h,'2'))+' ، '+m('x = '+r)+'.';
+  }
+
+  var QS3=[
+    {p:[205,4],t:'app',qg:G.circ,
+      q:'لە وێنەی بەرامبەردا ڕووبەری لاکێشەکە و ڕووبەری سێگۆشەکە یەکسانن و تیرەی بازنەکە '+m('10 cm')+' ە. بنکەی سێگۆشەکە لای سەرەوەی لاکێشەکەیە و لووتکەکەی لەسەر بازنەکەیە. بەهای '+m('b')+' (پانی لاکێشەکە) چەندە؟',
+      o:[O(m('5')),O(m('2')),O(m('4')),O(m('4√6'),1)],
+      e:'نیوتیرە '+m('= 5')+'. بەرزی لاکێشەکە '+m('x')+' ، و بەرزی سێگۆشەکە '+m('5 − '+fr('x','2'))+'.<br>ڕووبەر یەکسان: '+m('x = '+fr('1','2')+'(5 − '+fr('x','2')+')')+' ، '+m('x = 2')+'.<br>'+m('b'+sup('2')+' = 10'+sup('2')+' − x'+sup('2')+' = 100 − 4 = 96')+' ، کەواتە '+m('b = √96 = 4√6')+'.'},
+    {p:[208,36],t:'gr',qg:G.q36,
+      q:'کام لەمانەی خوارەوە بۆ نەخشەی '+m('f')+' ی وێنەکە ڕاستە؟',
+      o:[O(ml(LM('4⁻')+' f(x) = 3<br>'+LM('1⁺')+' f(x) = 4<br>f(1) = 3')),
+         O(ml(LM('1')+' f(x) = 4<br>'+LM('4⁺')+' f(x) = 4<br>f(3) = 3')),
+         O(ml(LM('1⁺')+' f(x) = 4<br>'+LM('3')+' f(x) = 3<br>f(0) = 1'),1),
+         O(ml(LM('1⁻')+' f(x) = 1<br>'+LM('3')+' f(x) = 3<br>f(0) = 1'))],
+      e:'لە وێنەکەدا: '+m('f(0) = 1')+' ، '+m('f(1) = 4')+' ، '+m('f(3) = 1')+' (خاڵی تاک).<br>لە '+m('x = 1')+': لە چەپەوە نزیک دەبێتەوە لە '+m('3')+' و لە ڕاستەوە لە '+m('4')+' ، کەواتە '+m(LM('1⁺')+' f(x) = 4')+' بەڵام '+m(LM('1')+' f(x)')+' بوونی نییە.<br>لە '+m('x = 3')+': لە هەردوو لاوە نزیک دەبێتەوە لە '+m('3')+' ، کەواتە '+m(LM('3')+' f(x) = 3')+' هەرچەندە '+m('f(3) = 1')+'.<br>بۆیە تەنها بژاردەی ڕاست ئەوەیە '+m(LM('1⁺')+' f(x) = 4')+' و '+m(LM('3')+' f(x) = 3')+' و '+m('f(0) = 1')+'.'},
+    {p:[208,37],t:'app',qg:G.circ,q:circQ(5),
+      o:[O(m('−'+fr('2','5'))),O(m(fr('2','5'))),O(m('1')),O(m('2'),1)],
+      e:circE(5,'5','2')},
+    {p:[208,38],t:'app',qg:G.circ,q:circQ(1),
+      o:[O(m('−'+fr('2','5'))),O(m(fr('2','5')),1),O(m(fr('1','5'))),O(m(fr('1','10')))],
+      e:circE(1,'1',fr('2','5'))},
+    {p:[209,39],t:'gr',qg:G.q39,
+      q:'بە پێی وێنەی نەخشەی '+m('f')+' ، '+m(LM('2')+' f(x)')+' چەندە؟',
+      o:[O(m('4')),O(m('2'),1),O(m('1')),O(NOEX,0,1)],
+      e:'لە '+m('x = 2')+' لە هەردوو لاوە (پارابۆلاکە و هێڵەکە) نزیک دەبێتەوە لە '+m('2')+' ، کەواتە لیمیت '+m('= 2')+'.'},
+    {p:[209,40],t:'gr',qg:G.q39,
+      q:'بە پێی وێنەی نەخشەی '+m('f')+' ، '+m(LM('4')+' f(x)')+' چەندە؟',
+      o:[O(m('4')),O(m('2')),O(m('0')),O(NOEX,1,1)],
+      e:'لە چەپی '+m('x = 4')+' نەخشەکە نزیک دەبێتەوە لە '+m('0')+' و لە ڕاستی لە '+m('2')+' ، لیمیتی لای چەپ و ڕاست جیاوازن، کەواتە لیمیت بوونی نییە.'},
+    {p:[209,41],t:'gr',qg:G.q39,
+      q:'بە پێی وێنەی نەخشەی '+m('f')+' ، '+m('f(4)')+' چەندە؟',
+      o:[O(m('2')),O(m('0')),O(m('3')),O('پێناسە نەکراوە',1,1)],
+      e:'هەردوو خاڵی '+m('(4, 0)')+' و '+m('(4, 2)')+' بازنەی بەتاڵن، واتە نەخشەکە لە '+m('x = 4')+' دا بەهای نییە. کەواتە '+m('f(4)')+' پێناسە نەکراوە.'},
+    {p:[209,42],t:'gr',qg:G.q39,
+      q:'بە پێی وێنەی نەخشەی '+m('f')+' ، '+m('f(0)')+' چەندە؟',
+      o:[O(m('2'),1),O(m('0')),O(m('1')),O('پێناسە نەکراوە',0,1)],
+      e:'خاڵی پڕ لە '+m('(0, 2)')+' ە، کەواتە '+m('f(0) = 2')+'.<br>(لیمیتی نەخشەکە لە '+m('x = 0')+' دا '+m('0')+' ە، بەڵام بەهای نەخشەکە '+m('2')+' ە.)'},
+    {p:[209,43],t:'gr',qg:G.q43,
+      q:'کام لەمانە بۆ نەخشەی '+m('f')+' ی وێنەکە ڕاستە؟',
+      o:[O(m(LM('0')+' f(x) = 0')),O(m('f(0) = 0')),O('نەخشەی '+m('f')+' لە '+m('x = 0')+' دا بەردەوامە'),O('لیمیتی '+m('f')+' لە '+m('x = 0')+' دا بوونی نییە',1,1)],
+      e:'لە نزیک '+m('x = 0')+' نەخشەکە بێکۆتایی دەلەرێتەوە و نزیک هیچ ژمارەیەک نابێتەوە (وەک '+m('sin '+fr('1','x'))+'). کەواتە لیمیت بوونی نییە و نەخشەکە لەوێ بەردەوام نییە. لە وێنەکەدا هیچ خاڵێک لە '+m('x = 0')+' دا نییە، واتە '+m('f(0)')+' دیار نییە.'},
+    {p:[209,44],t:'gr',qg:G.q44,
+      q:'نەخشەی '+m('f')+' ی وێنەکە لە کام بەهای '+m('x')+' دا بەردەوام نییە؟',
+      o:[O(m('−2'),1),O(m('0')),O(m('2')),O('هیچ کامیان',0,1)],
+      e:'ڕاستەهێڵی ستوونی '+m('x = −2')+' دەرکەنارە و نەخشەکە لەوێ پێناسە نەکراوە، کەواتە لە '+m('x = −2')+' دا بەردەوام نییە.'},
+    {p:[209,45],t:'gr',qg:G.q44,
+      q:'بەهای '+m(LM('−2⁻')+' f(x)')+' چەندە؟',
+      o:[O(m('−2')),O(m('2')),O(m(NINF)),O(m(INF),1)],
+      e:'کاتێک '+m('x')+' لە چەپەوە نزیک دەبێتەوە لە '+m('−2')+' ، نەخشەکە بەبێ سنوور بەرەو سەرەوە دەچێت، کەواتە '+m('+∞')+'.'}
+  ];
+  QS3.forEach(function(x){x.c=2;});
+  QS=QS.concat(QS3);
+  var TF3=[
+    {id:'u14',t:'gr',
+      s:'دەکرێت نەخشەیەک لە خاڵێکدا لیمیتی هەبێت و بەهای نەخشەکە لەو خاڵەدا جیاواز بێت لە لیمیتەکە.',
+      x:'ئەگەر نەخشەیەک لە خاڵێکدا لیمیتی هەبێت، بەهای نەخشەکە لەو خاڵەدا دەبێت هەمان بەها بێت.',
+      e:'نموونە: نەخشەیەک کە لە '+m('x = 3')+' دا لیمیتی '+m('3')+' ە بەڵام '+m('f(3) = 1')+'. لیمیت باسی نزیکبوونەوە دەکات نەک بەهای خودی خاڵەکە.'},
+    {id:'u15',t:'gr',
+      s:'بازنەی بەتاڵ لەسەر گرافی نەخشەیەک دەڵێت نەخشەکە لەو خاڵەدا ئەو بەهایەی نییە.',
+      x:'بازنەی بەتاڵ لەسەر گرافی نەخشەیەک دەڵێت نەخشەکە لەو خاڵەدا ئەو بەهایەی هەیە.',
+      e:'بازنەی بەتاڵ واتە خاڵەکە دەرەوەی گرافە (کونە). بازنەی پڕ واتە نەخشەکە ئەو بەهایەی هەیە.'}
+  ];
+  TF3.forEach(function(x){x.c=2;});
+  TF=TF.concat(TF3);
+
+  var TF2=[
+    {id:'u1',t:'lim',
+      s:'ئەگەر لیمیتی لای چەپ و لیمیتی لای ڕاستی نەخشەیەک لە خاڵێکدا جیاواز بن، لیمیتی نەخشەکە لەو خاڵەدا بوونی نییە.',
+      x:'ئەگەر لیمیتی لای چەپ و لیمیتی لای ڕاستی نەخشەیەک لە خاڵێکدا جیاواز بن، لیمیتی نەخشەکە لەو خاڵەدا هەر هەیە.',
+      e:'لیمیت تەنها کاتێک هەیە کە لیمیتی لای چەپ و لای ڕاست هەردووکیان هەبن و یەکسان بن. نموونە: '+m(LM('π')+' [x − π]')+' بوونی نییە.'},
+    {id:'u2',t:'cont',
+      s:'نەخشەی '+m('f')+' لە '+m('x = a')+' دا بەردەوامە ئەگەر '+m('f(a)')+' پێناسە کرابێت، لیمیتی لە '+m('a')+' دا هەبێت و لیمیتەکە یەکسان بێت بە '+m('f(a)')+'.',
+      x:'نەخشەی '+m('f')+' لە '+m('x = a')+' دا بەردەوامە ئەگەر تەنها '+m('f(a)')+' پێناسە کرابێت.',
+      e:'سێ مەرج پێویستن: '+m('f(a)')+' پێناسە کرابێت، لیمیت هەبێت، و لیمیتەکە یەکسان بێت بە '+m('f(a)')+'.'},
+    {id:'u3',t:'asy',
+      s:'ئەگەر دەرەکەی کەرتێک لە '+m('x = c')+' دا سفر بێت و سەرەکەی سفر نەبێت، ئەوا '+m('x = c')+' دەرکەناری ستوونییە.',
+      x:'ئەگەر دەرەکەی کەرتێک لە '+m('x = c')+' دا سفر بێت، ئەوا '+m('x = c')+' هەمیشە دەرکەناری ستوونییە.',
+      e:'ئەگەر سەرەکەش لە '+m('c')+' سفر بێت، دەکرێت کون بێت نەک دەرکەنار. نموونە: '+m(fr('x'+sup('2')+' − 1','x − 1')+' = x + 1')+' لە '+m('x = 1')+' دا کونە.'},
+    {id:'u4',t:'sq',
+      s:'ئەگەر '+m('g(x) ≤ f(x) ≤ h(x)')+' و '+m(LM('a')+' g(x) = '+LM('a')+' h(x) = L')+' بێت، ئەوا '+m(LM('a')+' f(x) = L')+'.',
+      x:'ئەگەر '+m('g(x) ≤ f(x) ≤ h(x)')+' و '+m(LM('a')+' g(x) = L')+' بێت، ئەوا هەمیشە '+m(LM('a')+' f(x) = L')+'.',
+      e:'تیۆرەمی ساندویچ پێویستی بەوەیە کە هەردوو سنووری ژێرەوە و سەرەوە بە یەک لیمیت بگەن.'},
+    {id:'u5',t:'lim',
+      s:'ئەنجامی '+m(LM('0')+' '+fr('sin x','x'))+' یەکسانە بە '+m('1')+'.',
+      x:'ئەنجامی '+m(LM('0')+' '+fr('sin x','x'))+' یەکسانە بە '+m('0')+'.',
+      e:'ئەمە لیمیتێکی بنەڕەتییە: '+m(fr('sin x','x')+' → 1')+'. هەروەها '+m(fr('tan x','x')+' → 1')+'.'},
+    {id:'u6',t:'sq',
+      s:'نەخشەی '+m('|x| sin '+fr('1','x'))+' لە '+m('x = 0')+' دا لیمیتی هەیە و یەکسانە بە '+m('0')+'.',
+      x:'نەخشەی '+m('|x| sin '+fr('1','x'))+' لە '+m('x = 0')+' دا لیمیتی نییە چونکە '+m('sin '+fr('1','x'))+' زۆر دەجووڵێت.',
+      e:m('−|x| ≤ |x| sin '+fr('1','x')+' ≤ |x|')+' ، و هەردوو سەر بۆ '+m('0')+' دەچن. بە تیۆرەمی ساندویچ لیمیتەکە '+m('0')+' ە.'},
+    {id:'u7',t:'cont',
+      s:'ئەگەر نەخشەیەک لە '+m('x = c')+' دا پچڕاو بێت و لیمیتی لەوێ هەبێت، پچڕانەکە لابردنییە.',
+      x:'ئەگەر نەخشەیەک لە '+m('x = c')+' دا پچڕاو بێت و لیمیتی لەوێ هەبێت، پچڕانەکە هەمیشە ناڵابردنییە.',
+      e:'پچڕانی لابردنی ئەوەیە کە لیمیت هەیە بەڵام نەخشەکە لەوێ پێناسە نەکراوە یان بەهاکەی لەگەڵ لیمیت جیاوازە. بە گۆڕینی بەهای نەخشەکە دەکرێت بەردەوام بکرێت.'},
+    {id:'u8',t:'cont',
+      s:'ئەگەر '+m('f')+' لەسەر '+m('[a, b]')+' بەردەوام بێت و '+m('f(a)')+' و '+m('f(b)')+' نیشانەیان جیاواز بێت، ئەوا '+m('f(x) = 0')+' لانی کەم ڕەگێکی لە نێوان '+m('a')+' و '+m('b')+' دا هەیە.',
+      x:'ئەگەر '+m('f(a)')+' و '+m('f(b)')+' نیشانەیان جیاواز بێت، ئەوا '+m('f(x) = 0')+' هەمیشە ڕەگێکی لە نێوان '+m('a')+' و '+m('b')+' دا هەیە، بێ گوێدان بە بەردەوامی.',
+      e:'بەردەوامی پێویستە. نموونە '+m('f(x) = '+fr('1','x'))+' لەسەر '+m('[−1, 1]')+': '+m('f(−1) = −1')+' و '+m('f(1) = 1')+' بەڵام ڕەگی نییە.'},
+    {id:'u9',t:'lim',
+      s:'لیمیتی '+m(LM('0')+' '+fr('|x|','x'))+' بوونی نییە.',
+      x:'ئەنجامی '+m(LM('0')+' '+fr('|x|','x'))+' یەکسانە بە '+m('1')+'.',
+      e:'لە '+m('x → 0⁺')+' دەکاتە '+m('1')+' و لە '+m('x → 0⁻')+' دەکاتە '+m('−1')+'. لیمیتی لای چەپ و ڕاست جیاوازن.'},
+    {id:'u10',t:'cont',
+      s:'نەخشەی گەورەترین ژمارەی تەواو '+m('[x]')+' لە هەر ژمارەیەکی تەواودا پچڕاوە.',
+      x:'نەخشەی گەورەترین ژمارەی تەواو '+m('[x]')+' لە هەموو خاڵەکاندا بەردەوامە.',
+      e:'لە ژمارەیەکی تەواو وەک '+m('n')+': لیمیتی لای چەپ '+m('n − 1')+' و لیمیتی لای ڕاست '+m('n')+' ە، کەواتە پچڕاوە.'},
+    {id:'u11',t:'cont',
+      s:'نەخشەی '+m(fr('x'+sup('2')+' − 1','x − 1'))+' لە '+m('x = 1')+' دا کونێکی هەیە (پچڕانی لابردنی).',
+      x:'نەخشەی '+m(fr('x'+sup('2')+' − 1','x − 1'))+' لە '+m('x = 1')+' دا دەرکەناری ستوونی هەیە.',
+      e:m(fr('x'+sup('2')+' − 1','x − 1')+' = x + 1')+' بۆ '+m('x ≠ 1')+'. لیمیت لە '+m('x = 1')+' دەکاتە '+m('2')+' ، کەواتە دەرکەنار نییە و تەنها کونێکە.'},
+    {id:'u12',t:'asy',
+      s:m(LM('0⁺')+' '+fr('1','x')+' = +∞')+' و '+m(LM('0⁻')+' '+fr('1','x')+' = −∞')+' ن.',
+      x:m(LM('0⁺')+' '+fr('1','x')+' = +∞')+' و '+m(LM('0⁻')+' '+fr('1','x')+' = +∞')+' ن.',
+      e:'کاتێک '+m('x')+' ئەرێنی بچووکە '+m(fr('1','x'))+' زۆر گەورەی ئەرێنییە، و کاتێک '+m('x')+' نەرێنی بچووکە زۆر گەورەی نەرێنییە. کەواتە '+m('x = 0')+' دەرکەناری ستوونییە.'},
+    {id:'u13',t:'tbl',
+      s:'خشتەی بەهاکان دەتوانێت یارمەتیمان بدات لیمیت پێشبینی بکەین، بەڵام بەهای '+m('f(a)')+' پێویست نییە یەکسان بێت بە لیمیت.',
+      x:'لە خشتەی بەهاکان دا، بەهای '+m('f(a)')+' هەمیشە یەکسانە بە لیمیتی نەخشەکە لە '+m('a')+' دا.',
+      e:'لیمیت باسی ئەوە دەکات کە بەهاکان بۆ کوێ دەچن کاتێک '+m('x')+' نزیک دەبێتەوە لە '+m('a')+' ، نەک بەهای خودی '+m('f(a)')+'.'}
+  ];
+  TF2.forEach(function(x){x.c=2;});
+  TF=TF.concat(TF2);
+
+
+  /* ======================================================================
+     Chapter 3 (derivatives). The photos carry no page numbers, so p:[0,n] shows only the question number.
+     ====================================================================== */
+  [['rules','یاساکانی داتاشین'],['tan','لێکەوت و ئەستوون'],['imp','داتاشینی ناڕاستەوخۆ'],['rate','ڕێژەی گۆڕان و جووڵە'],['lop','لۆپیتال و لیمیت'],['diff','توانای داتاشران'],['grd','گرافی داتاشراو']].forEach(function(t){TOPICS.push({id:t[0],n:t[1],c:3});});
+  function LH(c){return 'lim'+sub('h→'+c);}
+  G.c14=function(){return graph({f:function(x){return 3-(x-2)*(x-2);},x:[-1,5],y:[-2,5],ticks:1,w:300,h:240,label:'graph of f with its tangent line at x = 3',dsegs:[[[2,4],[4.5,-1]]],pts:[{x:3,y:2}]});};
+  G.c35=function(){return graph({f:function(x){return Math.cbrt(x-3)+2;},N:600,x:[-1,7],y:[-1,5],ticks:1,w:300,h:220,label:'graph of f with a vertical tangent at x = 3',pts:[{x:3,y:2}]});};
+  G.c36=function(){return graph({f:function(x){return x*x/3-3;},x:[-5,5],y:[-4,6],ticks:1,w:300,h:220,label:'graph of g prime'});};
+
+  var QS4=[
+    {p:[0,1],t:'rules',
+      q:'ئەگەر '+m('f(x) = 3ax'+sup('3')+' + 3')+' نەخشەیەک بێت و بزانیت '+m('f′(3) = −162')+' ، ئەنجامی '+m('f(2)')+' بدۆزەرەوە.',
+      o:[O(m('51')),O(m('−45'),1),O(m('−51')),O(m('2'))],
+      e:m('f′(x) = 9ax'+sup('2'))+' ، کەواتە '+m('f′(3) = 81a = −162')+' ، '+m('a = −2')+'.<br>'+m('f(2) = 3(−2)(8) + 3 = −45')+'.'},
+    {p:[0,2],t:'rules',
+      q:'ئەگەر '+m('f(x) = ln('+fr('1 − e'+sup('4x'),'1 + e'+sup('4x'))+')')+' بێت، '+m('f′(x)')+' بدۆزەرەوە.',
+      o:[O(m('f′(x) = '+fr('8e'+sup('4x'),'1 − e'+sup('8x')))),O(m('f′(x) = '+fr('−8e'+sup('4x'),'1 − e'+sup('8x'))),1),O(m('f′(x) = '+fr('−4e'+sup('4x'),'1 − e'+sup('8x')))),O(m('f′(x) = '+fr('4e'+sup('4x'),'1 − e'+sup('8x'))))],
+      e:'ln ی کەرتەکە دەکەینە دوو ln:<br>'+m('f(x) = ln(1 − e'+sup('4x')+') − ln(1 + e'+sup('4x')+')')+'<br>'+m('f′(x) = '+fr('−4e'+sup('4x'),'1 − e'+sup('4x'))+' − '+fr('4e'+sup('4x'),'1 + e'+sup('4x')))+'<br>بە هاوبەشکردنی دەرەکەکان ('+m('(1 − e'+sup('4x')+')(1 + e'+sup('4x')+') = 1 − e'+sup('8x'))+'):<br>'+m('f′(x) = '+fr('−8e'+sup('4x'),'1 − e'+sup('8x')))},
+    {p:[0,5],t:'tan',
+      q:'هاوکێشەی لێکەوتی نەخشەی '+m('f(x) = e'+sup('−2x')+' cos x')+' لە خاڵی '+m('(0, f(0))')+' دا کامەیە؟',
+      o:[O(m('y = 2x + 1')),O(m('y = −x + 1')),O(m('y = −2x − 1')),O(m('y = −2x + 1'),1)],
+      e:m('f(0) = 1')+' ، '+m('f′(x) = −2e'+sup('−2x')+' cos x − e'+sup('−2x')+' sin x')+' ، '+m('f′(0) = −2')+'.<br>'+m('y − 1 = −2(x − 0)')+' ، واتە '+m('y = −2x + 1')+'.'},
+    {p:[0,6],t:'imp',
+      q:'کام لەم خاڵانە لەسەر بازنەی '+m('x'+sup('2')+' + y'+sup('2')+' = 25')+' دان کە لێکەوتەکەیان لاری '+m(fr('3','4'))+' ی هەیە؟',
+      o:[O(m('(3, 4)')+' و '+m('(−3, −4)')),O(m('(3, −4)')+' و '+m('(−3, 4)'),1),O(m('(4, 3)')+' و '+m('(−4, −3)')),O(m('(−4, 3)')+' و '+m('(4, −3)'))],
+      e:m('2x + 2yy′ = 0')+' ، '+m('y′ = −'+fr('x','y'))+'.<br>'+m('−'+fr('x','y')+' = '+fr('3','4'))+' ، کەواتە '+m('y = −'+fr('4','3')+'x')+'. لە بازنەکەدا: '+m('x'+sup('2')+' + '+fr('16','9')+'x'+sup('2')+' = 25')+' ، '+m('x = ±3')+'.<br>خاڵەکان: '+m('(3, −4)')+' و '+m('(−3, 4)')+'.'},
+    {p:[0,7],t:'imp',
+      q:'ئەگەر '+m('x'+sup('2')+' + ln y = e'+sup('y'))+' بێت، '+m('y′')+' بدۆزەرەوە.',
+      o:[O(m('y′ = '+fr('2xy','ye'+sup('y')+' + 1'))),O(m('y′ = '+fr('xy','ye'+sup('y')+' − 1'))),O(m('y′ = '+fr('−2xy','ye'+sup('y')+' − 1'))),O(m('y′ = '+fr('2xy','ye'+sup('y')+' − 1')),1)],
+      e:'داتاشینی هەردوو لا بە پێی '+m('x')+':<br>'+m('2x + '+fr('y′','y')+' = e'+sup('y')+' y′')+'<br>'+m('2x = y′(e'+sup('y')+' − '+fr('1','y')+')')+'<br>'+m('y′ = '+fr('2x','e'+sup('y')+' − '+fr('1','y'))+' = '+fr('2xy','ye'+sup('y')+' − 1'))},
+    {p:[0,8],t:'rate',
+      q:'لوولەکەیەکی بازنەیی ڕاستی نیوتیرەکەی '+m('4 cm')+' ە، بە تیکرای '+m('8π cm'+sup('3')+'/s')+' ئاوی تێدەکرێت. تیکرای گۆڕانی بەرزی ئاوەکە چەندە؟',
+      o:[O(m('4 cm/s')),O(m(fr('1','2')+' cm/s'),1),O(m(fr('1','4')+' cm/s')),O(m('2 cm/s'))],
+      e:m('V = πr'+sup('2')+'h = 16πh')+' ، کەواتە '+m(fr('dV','dt')+' = 16π '+fr('dh','dt'))+'.<br>'+m('8π = 16π '+fr('dh','dt'))+' ، '+m(fr('dh','dt')+' = '+fr('1','2')+' cm/s')+'.'},
+    {p:[0,9],t:'rate',
+      q:'باڵۆنێکی پڕ لە هەوای گەرم بە ڕاستی بەرز دەبێتەوە لە شوێنێکەوە کە '+m('500 ft')+' لە چاودێرێکەوە دوورە. کاتێک گۆشەی بەرزبوونەوەی سەیرکردنی باڵۆنەکە '+m(fr('π','4'))+' ە، ئەو گۆشەیە بە تیکرای '+m('0.14 rad/min')+' زیاد دەکات. خێرایی بەرزبوونەوەی باڵۆنەکە لەو کاتەدا چەندە؟',
+      o:[O(m('14 ft/min')),O(m('1400 ft/min')),O(m('140 ft/min'),1),O(OTH,0,1)],
+      e:m('h = 500 tan θ')+' ، کەواتە '+m(fr('dh','dt')+' = 500 sec'+sup('2')+'θ · '+fr('dθ','dt'))+'.<br>لە '+m('θ = '+fr('π','4'))+': '+m('sec'+sup('2')+'θ = 2')+'.<br>'+m('500 · 2 · 0.14 = 140 ft/min')+'.'},
+    {p:[0,10],t:'lop',
+      q:'بە بەکارهێنانی یاسای لۆپیتال '+m(LM('e')+' '+fr('ln x − 1',fr('e','x')+' − 1'))+' بدۆزەرەوە.',
+      o:[O(m('1')),O(m('−1'),1),O(m('2')),O(m('−e'))],
+      e:'لە '+m('x = e')+' دا کەرتەکە '+m('0/0')+' ە، کەواتە لۆپیتال:<br>'+m(fr('(ln x − 1)′','(e/x − 1)′')+' = '+fr('1/x','−e/x'+sup('2'))+' = −'+fr('x','e'))+'<br>لە '+m('x = e')+': '+m('−1')+'.'},
+    {p:[0,11],t:'rate',
+      q:'لاکێشەیەک ڕووبەرەکەی '+m('46 m'+sup('2'))+' ە و پانییەکەی '+m('x')+' مەترە. تیکرای گۆڕانی چیوەی لاکێشەکە بە پێی '+m('x')+' بدۆزەرەوە.',
+      o:[O(m('1 − '+fr('46','x'+sup('2')))),O(m('1 − '+fr('46','x'))),O(m('2(1 − '+fr('46','x'+sup('2'))+')'),1),O(m('2(1 + '+fr('46','x')+')'))],
+      e:'درێژی '+m('= '+fr('46','x'))+' ، چیوە '+m('P = 2(x + '+fr('46','x')+')')+'.<br>'+m(fr('dP','dx')+' = 2(1 − '+fr('46','x'+sup('2'))+')')+'.'},
+    {p:[0,12],t:'imp',
+      q:m(fr('dy','dx'))+' بدۆزەرەوە لە خاڵی '+m('(0, 2)')+' دا ئەگەر '+m('y'+sup('3')+' + xy − 3cos x = 5')+' بێت.',
+      o:[O(m('−'+fr('1','2'))),O(m(fr('5','6'))),O(m('−'+fr('5','6'))),O(m('−'+fr('1','6')),1)],
+      e:'داتاشین: '+m('3y'+sup('2')+'y′ + y + xy′ + 3 sin x = 0')+'.<br>لە '+m('(0, 2)')+': '+m('12y′ + 2 = 0')+' ، '+m('y′ = −'+fr('1','6'))+'.'},
+    {p:[0,13],t:'rules',
+      q:'داتاشراوی نەخشەی '+m('f(x) = x + 32x'+sup('−1'))+' لە '+m('x = −4')+' دا بدۆزەرەوە.',
+      o:[O(m('−4')),O(m('4')),O(m('−1'),1),O(m('1'))],
+      e:m('f′(x) = 1 − 32x'+sup('−2')+' = 1 − '+fr('32','x'+sup('2')))+'.<br>'+m('f′(−4) = 1 − '+fr('32','16')+' = −1')+'.'},
+    {p:[0,14],t:'grd',qg:G.c14,
+      q:'بە پێی گرافی بەرامبەر (لێکەوتی '+m('f')+' لە '+m('x = 3')+' دا بە هێڵی پچڕاو کێشراوە)، '+m('4f(3) − 3f′(3)')+' بدۆزەرەوە.',
+      o:[O(m('8')),O(m('12')),O(m('14'),1),O(m('18'))],
+      e:'لە گرافەکەوە '+m('f(3) = 2')+'. لێکەوتەکە بە '+m('(3, 2)')+' و '+m('(4, 0)')+' دا دەڕوات، کەواتە لارییەکەی '+m(fr('0 − 2','4 − 3')+' = −2')+' ، واتە '+m('f′(3) = −2')+'.<br>'+m('4(2) − 3(−2) = 8 + 6 = 14')+'.'},
+    {p:[0,15],t:'rate',
+      q:'ڕۆکێتێکی ئاگرینبازی لە سەر پایەیەکی '+m('5 ft')+' بەرزەوە بەرەو سەرەوە دەنێردرێت بە خێرایی سەرەتایی '+m('144 ft/s')+'. بە بەکارهێنانی '+m('s(t) = −16t'+sup('2')+' + v'+sub('0')+'t + s'+sub('0'))+' ، خێرایی ڕۆکێتەکە چەندە کاتێک لە کاتی داکەوتنەوەدا لە بەرزی '+m('133 ft')+' دا دەبێت؟',
+      o:[O(m('−128 ft/s')),O(m('−112 ft/s'),1),O(m('−98 ft/s')),O(m('−64 ft/s'))],
+      e:m('s(t) = −16t'+sup('2')+' + 144t + 5')+'.<br>'+m('−16t'+sup('2')+' + 144t + 5 = 133')+' ، '+m('t'+sup('2')+' − 9t + 8 = 0')+' ، '+m('t = 1')+' یان '+m('t = 8')+'.<br>لە کاتی داکەوتنەوەدا '+m('t = 8')+': '+m('v = s′(t) = −32t + 144 = −112 ft/s')+'.'},
+    {p:[0,16],t:'tan',
+      q:'ئەگەر لێکەوتی نەخشەی '+m('f(x) = '+fr('1','√(x − 1)'))+' لە '+m('x = 5')+' دا هاوتەریب بێت لەگەڵ ڕاستەهێڵی '+m('x + by = 13')+' ، بەهای '+m('b')+' چەندە؟',
+      o:[O(m('4')),O(m('8')),O(m('12')),O(m('16'),1)],
+      e:m('f′(x) = −'+fr('1','2')+'(x − 1)'+sup('−3/2'))+' ، '+m('f′(5) = −'+fr('1','2')+' · '+fr('1','8')+' = −'+fr('1','16'))+'.<br>لاری '+m('x + by = 13')+' یەکسانە بە '+m('−'+fr('1','b'))+'. هاوتەریب: '+m('−'+fr('1','b')+' = −'+fr('1','16'))+' ، '+m('b = 16')+'.'},
+    {p:[0,17],t:'rate',
+      q:'ڕووبەری بازنەیەک بە تیکرای '+m('36π cm'+sup('2')+'/min')+' زیاد دەکات، لە کاتێکدا چیوەکەی بە تیکرای '+m('18π cm/min')+' زیاد دەکات. نیوتیرەی بازنەکە چەندە؟',
+      o:[O(m('2 cm'),1),O(m('2√2 cm')),O(m('4 cm')),O(m('8 cm'))],
+      e:m('C = 2πr')+' ، '+m(fr('dC','dt')+' = 2π '+fr('dr','dt')+' = 18π')+' ، کەواتە '+m(fr('dr','dt')+' = 9')+'.<br>'+m(fr('dA','dt')+' = 2πr '+fr('dr','dt')+' = 36π')+' ، '+m('2πr(9) = 36π')+' ، '+m('r = 2 cm')+'.'},
+    {p:[0,18],t:'lop',
+      q:'بە بەکارهێنانی یاسای لۆپیتال '+m(LM('1')+' '+fr('3x'+sup('2')+' − 3','ln x'+sup('3')))+' بدۆزەرەوە.',
+      o:[O(m('1')),O(m('3')),O(m('2'),1),O(m('6'))],
+      e:'لە '+m('x = 1')+' دا کەرتەکە '+m('0/0')+' ە. '+m('ln x'+sup('3')+' = 3 ln x')+'.<br>لۆپیتال: '+m(fr('6x','3/x')+' = 2x'+sup('2'))+'.<br>لە '+m('x = 1')+': '+m('2')+'.'},
+    {p:[0,19],t:'rules',
+      q:'ئەگەر '+m('g(x) = −'+fr('1','tan x'))+' و '+m('f(x) = 8 cos x')+' بێت، بەهای '+m('sin x')+' بدۆزەرەوە کاتێک تیکرای گۆڕانی هەردوو نەخشەکە یەکسان بن.',
+      o:[O(m(fr('1','2'))),O(m(fr('1','√2'))),O(m('−'+fr('1','√2'))),O(m('−'+fr('1','2')),1)],
+      e:m('g(x) = −cot x')+' ، '+m('g′(x) = '+fr('1','sin'+sup('2')+'x'))+' ، '+m('f′(x) = −8 sin x')+'.<br>یەکسان: '+m(fr('1','sin'+sup('2')+'x')+' = −8 sin x')+'.<br>'+m('sin'+sup('3')+'x = −'+fr('1','8'))+' ، '+m('sin x = −'+fr('1','2'))+'.'},
+    {p:[0,22],t:'rate',
+      q:'بەرزی تیرێک بە مەتر بەم نەخشەیە دەدرێت: '+m('s(t) = 40t − 5t'+sup('2'))+' ('+m('t')+' بە چرکە). تیرەکە بە خێرایی '+m('40 m/s')+' بەرەو ئاسمان دەنێردرێت. چەند چرکە دەخایەنێت تا بگاتە بەرزترین بەرزی؟',
+      o:[O(m('4 s'),1),O(m('8 s')),O(m('2 s')),O(m('10 s'))],
+      e:m('v(t) = s′(t) = 40 − 10t')+'. لە بەرزترین بەرزیدا '+m('v = 0')+' ، کەواتە '+m('t = 4 s')+'.'},
+    {p:[0,23],t:'rate',
+      q:'بەرزی گوێیەک لە ئاسمان بەم نەخشەیە دەدرێت: '+m('s(t) = at'+sup('2')+' + bt + 155')+'. '+m('a')+' و '+m('b')+' بدۆزەرەوە ئەگەر تاودانی گوێیەکە '+m('−9.8 m/s'+sup('2'))+' بێت و دوای '+m('5')+' چرکە بگاتە بەرزترین بەرزی.',
+      o:[O(ml('a = −9.8<br>b = 49')),O(ml('a = −4.9<br>b = 49'),1),O(ml('a = 49<br>b = −4.9')),O(ml('a = 4.9<br>b = 49'))],
+      e:'تاودان '+m('s″(t) = 2a = −9.8')+' ، کەواتە '+m('a = −4.9')+'.<br>لە بەرزترین بەرزیدا '+m('s′(5) = 2a(5) + b = 0')+' ، '+m('−49 + b = 0')+' ، '+m('b = 49')+'.'},
+    {p:[0,24],t:'rate',
+      q:'دوو ژمارەی ئەرێنی سەرجەمیان '+m('16')+' ە و یەکێکیان '+m('x')+' ە. تیکرای گۆڕانی لێکدانیان بە پێی '+m('x')+' بدۆزەرەوە.',
+      o:[O(m('16 + 2x')),O(m('2x − 16')),O(m('16 − 2x'),1),O(m('16x − 2'))],
+      e:'ژمارەکەی تر '+m('16 − x')+' ە. لێکدانەکەیان '+m('P = x(16 − x) = 16x − x'+sup('2'))+'.<br>'+m(fr('dP','dx')+' = 16 − 2x')+'.'},
+    {p:[0,25],t:'tan',
+      q:'هاوکێشەی ئەستوونی (ڕاستەهێڵی ستوون لەسەر لێکەوتەکە) لە چەماوەی '+m('x'+sup('2')+' + ln(x + y) = 1')+' لە خاڵی '+m('(1, 0)')+' دا چییە؟',
+      o:[O(m('y = 3(x − 1)')),O(m('y = −'+fr('1','3')+'(x − 1)')),O(m('y = '+fr('1','3')+'(x + 1)')),O(m('y = '+fr('1','3')+'(x − 1)'),1)],
+      e:'داتاشین: '+m('2x + '+fr('1 + y′','x + y')+' = 0')+'.<br>لە '+m('(1, 0)')+': '+m('2 + 1 + y′ = 0')+' ، '+m('y′ = −3')+'.<br>لاری ئەستوون '+m(fr('−1','−3')+' = '+fr('1','3'))+' ، کەواتە '+m('y − 0 = '+fr('1','3')+'(x − 1)')+'.'},
+    {p:[0,26],t:'rate',
+      q:m('x')+' و '+m('y')+' دوو گۆڕاون و بە پەیوەندی '+m('y = ax + b')+' بەستراون ('+m('a, b ∈ R')+') ، و هەردووکیان بە پێی کات دەگۆڕێن. بەهای '+m('a')+' چەندە بۆ ئەوەی تیکرای گۆڕانی '+m('x')+' دوو ئەوەندەی تیکرای گۆڕانی '+m('y')+' بێت؟',
+      o:[O(m('1')),O(m('2')),O(m(fr('1','2')),1),O(m(fr('1','4')))],
+      e:m(fr('dy','dt')+' = a '+fr('dx','dt'))+'.<br>مەرجەکە '+m(fr('dx','dt')+' = 2 '+fr('dy','dt'))+' ، واتە '+m(fr('dy','dt')+' = '+fr('1','2')+' '+fr('dx','dt'))+'.<br>کەواتە '+m('a = '+fr('1','2'))+'.'},
+    {p:[0,27],t:'imp',
+      q:'ژمارەی لێکەوتە ناسۆییەکانی چەماوەی '+m('y'+sup('4')+' = y'+sup('2')+' − x'+sup('2'))+' چەندە؟',
+      o:[O(m('1')),O(m('2'),1),O(m('3')),O(NO,0,1)],
+      e:'داتاشین: '+m('4y'+sup('3')+'y′ = 2yy′ − 2x')+' ، '+m('y′ = '+fr('−x','y(2y'+sup('2')+' − 1)'))+'.<br>لێکەوتی ناسۆیی واتە '+m('y′ = 0')+' ، کەواتە '+m('x = 0')+'. لەو کاتەدا '+m('y'+sup('4')+' = y'+sup('2'))+' ، '+m('y = 0')+' یان '+m('y = ±1')+'.<br>لە '+m('(0, 0)')+' چەماوەکە خۆی دەبڕێت و لێکەوتەکانی '+m('y = ±x')+' ن (ناسۆیی نین).<br>کەواتە تەنها '+m('(0, 1)')+' و '+m('(0, −1)')+' ، واتە دوو لێکەوتی ناسۆیی.'},
+    {p:[0,28],t:'imp',lettered:1,
+      q:'ئەو خاڵانە بدۆزەرەوە لە چەماوەی '+ml('25x'+sup('2')+' + 16y'+sup('2')+' + 200x<br>− 160y + 400 = 0')+' دا کە لێکەوتی ناسۆییان هەیە.',
+      o:[O(m('(−4, 0)')),O(m('(−4, 10)')),R(function(L){return [L(0),L(1)].sort().join(' و ')+' هەردووکیان';},1),O(OTH,0,1)],
+      e:'تەواوکردنی دوو جار دووجا: '+m('25(x + 4)'+sup('2')+' + 16(y − 5)'+sup('2')+' = 400')+' ، واتە '+m(fr('(x + 4)'+sup('2'),'16')+' + '+fr('(y − 5)'+sup('2'),'25')+' = 1')+'.<br>ئەمە ئێلیپسێکە بە ناوەند '+m('(−4, 5)')+'. لێکەوتی ناسۆیی لە بەرزترین و نزمترین خاڵیدایە: '+m('(−4, 10)')+' و '+m('(−4, 0)')+'.<br>کەواتە {&0,1} هەردووکیان ڕاستن.'},
+    {p:[0,29],t:'tan',
+      q:'هاوکێشەی پارابۆلای '+m('f(x) = ax'+sup('2')+' + bx + c')+' بدۆزەرەوە کە بە خاڵی '+m('(0, 1)')+' دا دەڕوات و ڕاستەهێڵی '+m('y = x − 1')+' لە خاڵی '+m('(1, 0)')+' دا لێکەوتی دەبێت.',
+      o:[O(m('f(x) = −2x'+sup('2')+' + 3x + 1')),O(m('f(x) = 2x'+sup('2')+' − 3x − 1')),O(m('f(x) = 2x'+sup('2')+' + 3x + 1')),O(m('f(x) = 2x'+sup('2')+' − 3x + 1'),1)],
+      e:'بە '+m('(0, 1)')+' دا: '+m('c = 1')+'.<br>بە '+m('(1, 0)')+' دا: '+m('a + b + 1 = 0')+'.<br>لاری لێکەوت لە '+m('x = 1')+' یەکسانە بە '+m('1')+': '+m('f′(1) = 2a + b = 1')+'.<br>لێدەرکردنی هاوکێشەکان: '+m('a = 2')+' ، '+m('b = −3')+'.'},
+    {p:[0,30],t:'rules',
+      q:m('f′(1)')+' بدۆزەرەوە ئەگەر '+m('f(x) = g(x'+sup('2')+')h(x)')+' بێت و بزانیت: '+ml('g(1) = 1 , g′(1) = −1<br>h(1) = −2 , h′(1) = 3'),
+      o:[O(m('−10')),O(m('−7')),O(m('7'),1),O(m('−9'))],
+      e:m('f′(x) = g′(x'+sup('2')+') · 2x · h(x) + g(x'+sup('2')+') h′(x)')+'.<br>'+m('f′(1) = (−1)(2)(−2) + (1)(3) = 4 + 3 = 7')+'.'},
+    {p:[0,31],t:'tan',
+      q:'لێکەوتی نەخشەی '+m('f')+' لە خاڵی '+m('(−1, 3)')+' دا بە خاڵی '+m('(0, 1)')+' دا تێدەپەڕێت. '+m('f′(−1) + f(−1)')+' بدۆزەرەوە.',
+      o:[O(m('1'),1),O(m('−2')),O(m('3')),O(m('−1'))],
+      e:m('f(−1) = 3')+'. لاری لێکەوتەکە لە '+m('(−1, 3)')+' بۆ '+m('(0, 1)')+': '+m(fr('1 − 3','0 − (−1)')+' = −2')+' ، واتە '+m('f′(−1) = −2')+'.<br>'+m('−2 + 3 = 1')+'.'},
+    {p:[0,32],t:'tan',
+      q:'ئەگەر '+m('f(−1) = 3')+' و '+m('f′(−1) = −2')+' بێت (وەک پرسیاری پێشوو) و '+m('g(x) = x f(x)')+' بێت، هاوکێشەی لێکەوتی '+m('g')+' لە '+m('x = −1')+' دا بدۆزەرەوە.',
+      o:[O(m('y = 5x − 2')),O(m('y = 5x + 2'),1),O(m('y = −5x + 2')),O(m('y = 5x − 1'))],
+      e:m('g(−1) = (−1)f(−1) = −3')+' ، '+m('g′(x) = f(x) + x f′(x)')+' ، '+m('g′(−1) = 3 + (−1)(−2) = 5')+'.<br>'+m('y + 3 = 5(x + 1)')+' ، واتە '+m('y = 5x + 2')+'.'},
+    {p:[0,33],t:'diff',
+      q:'ئەگەر '+ml('f(x) = '+pw([['x'+sup('2')+' − 1','x ≥ −1'],['3x − 1','x < −1']]))+' بێت، کام لەمانە بۆ '+m('f')+' لە '+m('x = −1')+' دا ڕاستە؟',
+      o:[O(m('f')+' بەردەوامە و توانای داتاشرانی نییە'),O(m('f')+' بەردەوام نییە و توانای داتاشرانی هەیە'),O(m('f')+' بەردەوامە و توانای داتاشرانی هەیە'),O(m('f')+' بەردەوام نییە و توانای داتاشرانی نییە',1)],
+      e:'لای چەپ: '+m('3(−1) − 1 = −4')+' ، لای ڕاست: '+m('(−1)'+sup('2')+' − 1 = 0')+'. جیاوازن، کەواتە نەخشەکە لە '+m('x = −1')+' دا پچڕاوە.<br>نەخشەی پچڕاو توانای داتاشرانی نییە.'},
+    {p:[0,34],t:'rules',
+      q:'ئەگەر '+m('y = x(x'+sup('3')+' + 1)'+sup('2')+' + x'+sup('5'))+' بێت، کام لەمانە ڕاستە؟',
+      o:[O(m(fr('d'+sup('4')+'y','dx'+sup('4'))+' = 0')),O(m(fr('d'+sup('5')+'y','dx'+sup('5'))+' = 0')),O(m(fr('d'+sup('6')+'y','dx'+sup('6'))+' = 0')),O(m(fr('d'+sup('8')+'y','dx'+sup('8'))+' = 0'),1)],
+      e:m('y = x'+sup('7')+' + x'+sup('5')+' + 2x'+sup('4')+' + x')+' ، نەخشەیەکی پۆلی حەوتە.<br>داتاشراوی چوارەم و پێنجەم و شەشەم سفر نین (بۆ نموونە داتاشراوی شەشەم '+m('7! x')+' ە). داتاشراوی حەوتەم '+m('7! = 5040')+' ە (جێگیر)، و داتاشراوی هەشتەم '+m('0')+' ە.'},
+    {p:[0,35],t:'grd',qg:G.c35,
+      q:'کام لەمانە بۆ نەخشەی گرافی بەرامبەر ڕاستە؟',
+      o:[O(m('f′(3) = 0')),O(m('f(3) = 1')),O(m('f(3)')+' پێناسە نەکراوە'),O(m('f′(3)')+' پێناسە نەکراوە',1)],
+      e:'لە '+m('x = 3')+' دا گرافەکە بەردەوامە و '+m('f(3) = 2')+'. بەڵام لێکەوتەکەی ستوونییە (لارییەکەی بێکۆتایی)، کەواتە '+m('f′(3)')+' پێناسە نەکراوە.'},
+    {p:[0,36],t:'grd',qg:G.c36,
+      q:'گرافی بەرامبەر نەخشەی '+m('g′')+' (داتاشراوی '+m('g')+') ە. '+m('g(6) − g(4)')+' چۆنە؟',
+      o:[O(m('0')),O('نەرێنی'),O('ئەرێنی',1),O('هیچکامیان',0,1)],
+      e:'لەسەر '+m('(4, 6)')+' گرافی '+m('g′')+' لە سەرووی تەوەرەی '+m('x')+' ە، واتە '+m('g′ > 0')+' ، کەواتە '+m('g')+' زیاد دەکات.<br>بۆیە '+m('g(6) > g(4)')+' و '+m('g(6) − g(4)')+' ئەرێنییە.'},
+    {p:[0,37],t:'grd',qg:G.c36,
+      q:'بە پێی گرافی '+m('g′')+' ی پرسیاری پێشوو، '+m('g′(0) + g′(3)')+' بدۆزەرەوە.',
+      o:[O(m('3')),O(m('−3'),1),O(m('0')),O(m('1'))],
+      e:'لە گرافەکەوە: '+m('g′(0) = −3')+' (نزمترین خاڵی پارابۆلاکە) و '+m('g′(3) = 0')+' (یەکتربڕین لەگەڵ تەوەرەی '+m('x')+').<br>'+m('−3 + 0 = −3')+'.'},
+    {p:[0,38],t:'rules',
+      q:'کام مەرج پێویستە لە ضریبەکانی نەخشەی پۆلی سێیەم '+m('f(x) = ax'+sup('3')+' + bx'+sup('2')+' + cx + d')+' ('+m('a, b, c, d ∈ R')+') بۆ ئەوەی گرافەکەی هیچ لێکەوتێکی ناسۆیی نەبێت؟',
+      o:[O(m('b'+sup('2')+' − 4ac < 0')),O(m('b'+sup('2')+' − 3ac = 0')),O(m('b'+sup('2')+' − 3ac > 0')),O(m('b'+sup('2')+' − 3ac < 0'),1)],
+      e:m('f′(x) = 3ax'+sup('2')+' + 2bx + c')+'. لێکەوتی ناسۆیی واتە '+m('f′(x) = 0')+'. بۆ ئەوەی ئەم هاوکێشەیە ڕەگی ڕاستەقینەی نەبێت دەبێت دیسکریمیناتەکەی نەرێنی بێت:<br>'+m('(2b)'+sup('2')+' − 4(3a)(c) < 0')+' ، '+m('4b'+sup('2')+' − 12ac < 0')+' ، '+m('b'+sup('2')+' − 3ac < 0')+'.'},
+    {p:[0,39],t:'tan',
+      q:'کام لەم نەخشانە لە '+m('x = 2')+' دا لێکەوتی ستوونی هەیە؟',
+      o:[O(m('f(x) = '+fr('1','x − 2'))),O(m('f(x) = (x − 2)'+sup('1/3')),1),O(m('f(x) = (x − 2)'+sup('2/3'))),O(m('f(x) = |x − 2|'))],
+      e:m('f(x) = (x − 2)'+sup('1/3'))+' ، '+m('f′(x) = '+fr('1','3(x − 2)'+sup('2/3')))+'. نەخشەکە لە '+m('x = 2')+' دا بەردەوامە و '+m('f′ → +∞')+' لە هەردوو لاوە، کەواتە لێکەوتی ستوونی هەیە.<br>'+m(fr('1','x − 2'))+' لە '+m('x = 2')+' پێناسە نەکراوە. '+m('|x − 2|')+' سووچی هەیە. '+m('(x − 2)'+sup('2/3'))+' نووکی هەیە (لارییەکەی لە لایەک '+m('−∞')+' و لە لایەکەی تر '+m('+∞')+' ە).'},
+    {p:[0,40],t:'tan',
+      q:'هاوکێشەی لێکەوتی نەخشەی '+m('f(x) = x cos x')+' لە '+m('x = π')+' دا بدۆزەرەوە.',
+      o:[O(m('y = x')),O(m('y = −x'),1),O(m('y = x + 2π')),O(m('y = πx'))],
+      e:m('f(π) = −π')+' ، '+m('f′(x) = cos x − x sin x')+' ، '+m('f′(π) = −1')+'.<br>'+m('y + π = −(x − π)')+' ، واتە '+m('y = −x')+'.'},
+    {p:[0,41],t:'rules',
+      q:'ئەگەر '+m('f')+' نەخشەیەکی تاک بێت و '+m(LM('c')+' '+fr('f(x) − f(c)','x − c')+' = −4')+' بێت، '+m('f′(−c)')+' بدۆزەرەوە.',
+      o:[O(m('4')),O(m('−4'),1),O(m(fr('1','4'))),O(m('−'+fr('1','4')))],
+      e:'لیمیتەکە واتە '+m('f′(c) = −4')+'. نەخشەی تاک '+m('f(−x) = −f(x)')+' ، و داتاشراوی نەخشەی تاک جووتە: '+m('f′(−x) = f′(x)')+'.<br>کەواتە '+m('f′(−c) = f′(c) = −4')+'.'},
+    {p:[0,42],t:'diff',lettered:1,
+      q:'کام لەم نەخشانە لە '+m('x = −2')+' دا توانای داتاشرانی هەیە؟',
+      o:[O(m('f(x) = (x + 2)'+sup('2/3'))),O(m('f(x) = |x + 2|')),O(m('f(x) = (x + 2)'+sup('5/3')),1),R(function(L){return [L(0),L(2)].sort().join(' و ')+' هەردووکیان';},0)],
+      e:m('(x + 2)'+sup('5/3'))+': '+m('f′ = '+fr('5','3')+'(x + 2)'+sup('2/3'))+' و لە '+m('x = −2')+' دا دەکاتە '+m('0')+' ، کەواتە داتاشراوە.<br>'+m('(x + 2)'+sup('2/3'))+' نووکی هەیە و '+m('|x + 2|')+' سووچی هەیە، کەواتە هەردووکیان داتاشراو نین.<br>تەنها {#2} ڕاستە.'},
+    {p:[0,43],t:'diff',
+      q:'کام لەم نەخشانە لە '+m('x = 0')+' دا بەردەوامە بەڵام توانای داتاشرانی نییە؟',
+      o:[O(m('f(x) = '+fr('|x|','x'))),O(m('f(x) = |x|'),1),O(m('f(x) = x')),O(m('f(x) = '+fr('1','x')))],
+      e:m('|x|')+' لە '+m('x = 0')+' دا بەردەوامە بەڵام سووچی هەیە (لاری '+m('−1')+' لە چەپ و '+m('1')+' لە ڕاست).<br>'+m(fr('|x|','x'))+' و '+m(fr('1','x'))+' لە '+m('x = 0')+' دا پێناسە نەکراون. '+m('x')+' داتاشراوە.'},
+    {p:[0,44],t:'diff',
+      q:'ئەگەر '+ml('g(x) = '+pw([['x'+sup('2')+' cos '+fr('1','x'),'x ≠ 0'],['0','x = 0']]))+' بێت، '+m('g′(0)')+' چەندە؟',
+      o:[O(m('−1')),O(m('0'),1),O(m('1')),O('پێناسە نەکراوە',0,1)],
+      e:'بە پێناسەی داتاشراو:<br>'+m('g′(0) = '+LH('0')+' '+fr('g(h) − g(0)','h'))+'<br>'+m('= '+LH('0')+' h cos '+fr('1','h'))+'<br>چونکە '+m('−|h| ≤ h cos '+fr('1','h')+' ≤ |h|')+' ، بە تیۆرەمی ساندویچ لیمیتەکە '+m('0')+' ە.'},
+    {p:[0,45],t:'lop',
+      q:'ئەنجامی '+m(LM('+∞')+' '+fr(rad('9x'+sup('2')+' + 1'),rad('4x'+sup('2')+' + 1')))+' بدۆزەرەوە.',
+      o:[O(m('−1')),O(m('1')),O(m('−'+fr('3','2'))),O(m(fr('3','2')),1)],
+      e:'دابەشی سەرەوە و خوارەوە دەکەین بە '+m('x')+' ('+m('x > 0')+'):<br>'+m(fr(rad('9 + '+fr('1','x'+sup('2'))),rad('4 + '+fr('1','x'+sup('2')))))+'<br>کاتێک '+m('x → +∞')+' ، '+m(fr('1','x'+sup('2'))+' → 0')+' ، کەواتە '+m(fr('√9','√4')+' = '+fr('3','2'))+'.'},
+    {p:[0,46],t:'rules',
+      q:'ئەگەر '+m('g')+' و '+m('h')+' دوو نەخشەی داتاشراو بن و '+m('f(x) = g(x)h(x)')+' بێت، '+m('f′(2)')+' بدۆزەرەوە ئەگەر:<br>'+m('h(−2) = −10')+'<br>'+m(LH('0').replace('h→','Δx→')+' '+fr('h(−2 + Δx) − h(−2)','Δx'))+'<br>'+m('= −13')+'<br>'+m('g(−2) = 3')+'<br>'+m(LM('−2')+' '+fr('g(x) − g(−2)','x + 2'))+'<br>'+m('= −6')+'<br>'+m('h(−x) = −h(x)')+' ، '+m('g(−x) = −g(x)'),
+      o:[O(m('−21'),1),O(m('21')),O(m('−99')),O(m('99'))],
+      e:'لیمیتەکان واتە '+m('h′(−2) = −13')+' و '+m('g′(−2) = −6')+'.<br>نەخشەی تاک: '+m('g(2) = −g(−2) = −3')+' ، '+m('h(2) = −h(−2) = 10')+' ، و داتاشراوی نەخشەی تاک جووتە: '+m('g′(2) = −6')+' ، '+m('h′(2) = −13')+'.<br>'+m('f′(2) = g′(2)h(2) + g(2)h′(2)')+'<br>'+m('= (−6)(10) + (−3)(−13) = −21')},
+    {p:[0,47],t:'rules',
+      q:'ئەگەر نەخشەی '+m('f(x) = '+fr('2x − b','ax + 5'))+' دەرکەناری ستوونیی لە '+m('x = −'+fr('5','3'))+' هەبێت و سفری لە '+m('x = '+fr('5','2'))+' دا هەبێت، '+m('3f(b) − 7f′(a)')+' بدۆزەرەوە.',
+      o:[O(m('−'+fr('25','28'))),O(m('−'+fr('5','28'))),O(m('−'+fr('3','7'))),O(m('−'+fr('1','7')),1)],
+      e:'دەرکەنار: '+m('ax + 5 = 0')+' لە '+m('x = −'+fr('5','3'))+' ، کەواتە '+m('a = 3')+'. سفر: '+m('2x − b = 0')+' لە '+m('x = '+fr('5','2'))+' ، کەواتە '+m('b = 5')+'.<br>'+m('f(x) = '+fr('2x − 5','3x + 5'))+' ، '+m('f(5) = '+fr('5','20')+' = '+fr('1','4'))+'.<br>'+m('f′(x) = '+fr('2(3x + 5) − 3(2x − 5)','(3x + 5)'+sup('2')))+'<br>'+m('= '+fr('25','(3x + 5)'+sup('2')))+' ، '+m('f′(3) = '+fr('25','196'))+'.<br>'+m('3 · '+fr('1','4')+' − 7 · '+fr('25','196'))+'<br>'+m('= '+fr('3','4')+' − '+fr('25','28')+' = −'+fr('1','7'))},
+    {p:[0,48],t:'diff',
+      q:'کام لەمانەی خوارەوە بۆ نەخشەی '+m('f(x) = x'+sup('3/5'))+' لە '+m('x = 0')+' دا ڕاستە؟',
+      o:[O('لێکەوتی ستوونی لەو خاڵەدا هەیە',1),O('نەخشەکە لەو خاڵەدا پچڕاوە'),O(m('f(0)')+' پێناسە نەکراوە'),O('توانای داتاشرانی لەو خاڵەدا هەیە')],
+      e:m('f(0) = 0')+' پێناسە کراوە و نەخشەکە بەردەوامە.<br>'+m('f′(x) = '+fr('3','5')+'x'+sup('−2/5')+' = '+fr('3','5x'+sup('2/5')))+' ، و کاتێک '+m('x → 0')+' ، '+m('f′ → +∞')+' لە هەردوو لاوە.<br>کەواتە لێکەوتی ستوونی هەیە و داتاشراو نییە.'},
+    {p:[0,49],t:'rules',
+      q:'ئەگەر '+m('h(x) = f(x) + 3g(x)')+' بێت و '+m(LM('−1')+' '+fr('f(x) − f(−1)','x + 1')+' = −6')+' و '+m('f′(−1) = 2g′(−1)')+' بێت، '+m('h′(−1)')+' بدۆزەرەوە.',
+      o:[O(m('15')),O(m('−15'),1),O(m('−3')),O(m('−30'))],
+      e:'لیمیتەکە واتە '+m('f′(−1) = −6')+' ، کەواتە '+m('g′(−1) = −3')+'.<br>'+m('h′(−1) = f′(−1) + 3g′(−1)')+'<br>'+m('= −6 + 3(−3) = −15')+'.'},
+    {p:[0,50],t:'tan',lettered:1,
+      q:'ئەگەر ڕاستەهێڵی '+m('y = 4x − 9')+' لێکەوتی نەخشەی '+m('f(x) = x'+sup('2')+' − kx')+' بێت، بەهای '+m('k')+' بدۆزەرەوە کاتێک خاڵی لێکەوتنەکە '+m('x < 0')+' بێت.',
+      o:[O(m('k = 2')),O(m('k = −10'),1),R(function(L){return [L(0),L(1)].sort().join(' و ')+' هەردووکیان';},0),O(OTH,0,1)],
+      e:'لە خاڵی لێکەوتندا '+m('f′(x) = 2x − k = 4')+' ، کەواتە '+m('x = '+fr('k + 4','2'))+'.<br>هەروەها '+m('x'+sup('2')+' − kx = 4x − 9')+' ، واتە '+m('x'+sup('2')+' − (k + 4)x + 9 = 0')+' کە دەبێت یەک ڕەگی هەبێت: '+m('(k + 4)'+sup('2')+' = 36')+' ، '+m('k = 2')+' یان '+m('k = −10')+'.<br>'+m('k = 2')+' دەدات '+m('x = 3 > 0')+' ؛ '+m('k = −10')+' دەدات '+m('x = −3 < 0')+'. کەواتە '+m('k = −10')+' ، و {#1} ڕاستە.'}
+  ];
+  QS4.forEach(function(x){x.c=3;});
+  QS=QS.concat(QS4);
+
+  var TF4=[
+    {id:'v1',t:'rules',
+      s:'داتاشراوی '+m('sin x')+' دەکاتە '+m('cos x')+' و داتاشراوی '+m('cos x')+' دەکاتە '+m('−sin x')+'.',
+      x:'داتاشراوی '+m('sin x')+' دەکاتە '+m('cos x')+' و داتاشراوی '+m('cos x')+' دەکاتە '+m('sin x')+'.',
+      e:m('(sin x)′ = cos x')+' بەڵام '+m('(cos x)′ = −sin x')+' (نیشانەی نەرێنی).'},
+    {id:'v2',t:'rules',
+      s:'یاسای لێکدان: '+m('(f g)′ = f′g + f g′')+'.',
+      x:'یاسای لێکدان: '+m('(f g)′ = f′g′')+'.',
+      e:'داتاشراوی لێکدان دەکاتە '+m('f′g + f g′')+' ، نەک لێکدانی داتاشراوەکان. نموونە: '+m('(x · x)′ = 2x')+' بەڵام '+m('1 · 1 = 1')+'.'},
+    {id:'v3',t:'rules',
+      s:'یاسای زنجیرە: '+m('(f(g(x)))′ = f′(g(x)) · g′(x)')+'.',
+      x:'یاسای زنجیرە: '+m('(f(g(x)))′ = f′(g(x)) + g′(x)')+'.',
+      e:'داتاشراوی نەخشەی ناوخۆ '+m('g′(x)')+' لێدەکرێت (ضرب دەکرێت)، نەک کۆ.'},
+    {id:'v4',t:'diff',
+      s:'ئەگەر نەخشەیەک لە خاڵێکدا داتاشراو بێت، ئەوا لەو خاڵەدا بەردەوامە.',
+      x:'ئەگەر نەخشەیەک لە خاڵێکدا بەردەوام بێت، ئەوا لەو خاڵەدا هەمیشە داتاشراوە.',
+      e:'پێچەوانەکەی ڕاست نییە: '+m('|x|')+' لە '+m('x = 0')+' دا بەردەوامە بەڵام داتاشراو نییە (سووچی هەیە).'},
+    {id:'v5',t:'diff',
+      s:'داتاشراوی نەخشەیەکی تاک نەخشەیەکی جووتە.',
+      x:'داتاشراوی نەخشەیەکی تاک نەخشەیەکی تاکە.',
+      e:'نموونە: '+m('f(x) = x'+sup('3'))+' تاکە، '+m('f′(x) = 3x'+sup('2'))+' جووتە.'},
+    {id:'v6',t:'rules',
+      s:'داتاشراوی هەشتەمی هەر نەخشەیەکی پۆلی حەوت (پۆلینۆمی پۆلی 7) سفرە.',
+      x:'داتاشراوی شەشەمی هەر نەخشەیەکی پۆلی حەوت (پۆلینۆمی پۆلی 7) سفرە.',
+      e:'هەر داتاشینێک پۆلی نەخشەکە یەک کەم دەکاتەوە. پاش حەوت داتاشین جێگیرە ('+m('7!')+' ی ضریبی پۆلی حەوت) و لە داتاشینی هەشتەمدا سفر دەبێت. داتاشراوی شەشەم هێشتا '+m('7! x + ...')+' ە و سفر نییە.'},
+    {id:'v7',t:'imp',
+      s:'لە داتاشینی ناڕاستەوخۆدا، داتاشراوی '+m('y'+sup('2'))+' بە پێی '+m('x')+' دەکاتە '+m('2y · y′')+'.',
+      x:'لە داتاشینی ناڕاستەوخۆدا، داتاشراوی '+m('y'+sup('2'))+' بە پێی '+m('x')+' دەکاتە '+m('2y')+'.',
+      e:'چونکە '+m('y')+' نەخشەیەکە لە '+m('x')+' ، یاسای زنجیرە '+m('y′')+' ی لێدەکات.'},
+    {id:'v8',t:'tan',
+      s:'لێکەوتی ناسۆیی لەو خاڵانەدایە کە '+m('f′(x) = 0')+'.',
+      x:'لێکەوتی ناسۆیی لەو خاڵانەدایە کە '+m('f(x) = 0')+'.',
+      e:'لێکەوتی ناسۆیی واتە لاری '+m('0')+' ، واتە '+m('f′(x) = 0')+'. '+m('f(x) = 0')+' واتە گرافەکە تەوەرەی '+m('x')+' دەبڕێت.'},
+    {id:'v9',t:'tan',
+      s:'ئەگەر لاری لێکەوت '+m('m ≠ 0')+' بێت، لاری ئەستوونەکەی '+m('−'+fr('1','m'))+' ە.',
+      x:'ئەگەر لاری لێکەوت '+m('m ≠ 0')+' بێت، لاری ئەستوونەکەی '+m('m')+' ە.',
+      e:'دوو ڕاستەهێڵی ستوون لەسەر یەک، لارییەکانیان لێکدانیان '+m('−1')+' ە.'},
+    {id:'v10',t:'rate',
+      s:'لە کێشەکانی ڕێژەی گۆڕاندا، هاوکێشەکە بە پێی کات '+m('t')+' دادەتاشرێت.',
+      x:'لە کێشەکانی ڕێژەی گۆڕاندا، پێویست ناکات هاوکێشەکە بە پێی کات دابتاشرێت.',
+      e:'گۆڕاوەکان هەموویان بە کات دەگۆڕێن، کەواتە لە هەردوو لای هاوکێشەکە '+m(fr('d','dt'))+' وەردەگیرێت.'},
+    {id:'v11',t:'lop',
+      s:'یاسای لۆپیتال کاتێک بەکاردێت کە لیمیتەکە بە شێوەی '+m('0/0')+' یان '+m('∞/∞')+' بێت.',
+      x:'یاسای لۆپیتال لە هەموو لیمیتێکدا بەکاردێت.',
+      e:'ئەگەر لیمیتەکە '+m('0/0')+' یان '+m('∞/∞')+' نەبێت، لۆپیتال بەکارمەهێنە و ئەنجامەکەی هەڵە دەبێت.'},
+    {id:'v12',t:'diff',
+      s:'نەخشەی '+m('∛x')+' لە '+m('x = 0')+' دا لێکەوتی ستوونی هەیە.',
+      x:'نەخشەی '+m('∛x')+' لە '+m('x = 0')+' دا لێکەوتی ناسۆیی هەیە.',
+      e:m('f′(x) = '+fr('1','3x'+sup('2/3')))+' و لە '+m('x → 0')+' ، '+m('f′ → +∞')+'. کەواتە لێکەوتەکە ستوونییە.'},
+    {id:'v13',t:'rate',
+      s:'خێرایی تەنێک داتاشراوی شوێنەکەیەتی بە پێی کات، و تاودانەکەی داتاشراوی خێراییەکەیەتی.',
+      x:'تاودانی تەنێک داتاشراوی یەکەمی شوێنەکەیەتی بە پێی کات.',
+      e:m('v = s′')+' و '+m('a = v′ = s″')+' (داتاشراوی دووەمی شوێن).'}
+  ];
+  TF4.forEach(function(x){x.c=3;});
+  TF=TF.concat(TF4);
+
+
+  /* ---------- hard questions (chapters 1-3, institute exam paper) ---------- */
+  [['hlim','لیمیت، بەردەوامی و دەرکەنار'],['hder','داتاشین و لێکەوت'],['hfn','نەخشە، تاک و جووت'],['hgeo','ڕاستەهێڵ و دووری']].forEach(function(t){TOPICS.push({id:t[0],n:t[1],c:'h'});});
+  function htbl(rows){
+    var r='';
+    rows.forEach(function(row,i){r+='<tr>'+row.map(function(c,j){return (j===0?'<th>':'<td>')+c+(j===0?'</th>':'</td>');}).join('')+'</tr>';});
+    return '<div class="tbw"><table class="tb">'+r+'</table></div>';
+  }
+  G.h9=function(){return graph({f:function(x){return (x+1)/2;},x:[-3,3],y:[-2,2],ticks:1,label:'ڕاستەهێڵی پرسیاری ٩',pts:[{x:-1,y:0,l:'(−1, 0)',dx:-6,dy:-9,a:'end'},{x:1,y:1,l:'(1, 1)',dx:8,dy:14}]});};
+  G.h36=function(){return graph({f:function(x){return 3-x;},dom:[0,3.5],x:[-3.5,3.5],y:[-1.5,3.5],ticks:1,label:'بەشێکی نەخشەی تاک',opens:[{x:0,y:3}],pts:[{x:3,y:0,l:'(3, 0)',dx:6,dy:-9}]});};
+  var HQ=[
+    {t:'hder',q:'ئەگەر '+m('f(x) = '+rad('5 − 2g(x)'))+' بێت، '+m('f′(4)')+' بدۆزەرەوە کاتێک '+m(LM('4')+' '+fr('g(x) − g(4)','x − 4')+' = 3')+' و '+m('g(4) = −10')+' بێت.',
+      o:[O(m('−'+fr('5','3'))),O(m(fr('5','3'))),O(m(fr('3','5'))),O(m('−'+fr('3','5')),1)],
+      e:'لیمیتەکە پێناسەی '+m('g′(4)')+' ە، کەواتە '+m('g′(4) = 3')+'.<br>'+m('f′(x) = '+fr('−g′(x)',rad('5 − 2g(x)')))+'<br>'+m('g(4) = −10')+' ، کەواتە '+m(rad('5 + 20')+' = 5')+'.<br>'+m('f′(4) = −'+fr('3','5'))+'.'},
+    {t:'hder',q:'ئەگەر '+m('f(x) = '+rad('g(x) − x'+sup('2')))+' داتاشراو بێت و<br>'+m('g′(1) = '+LH('0')+' '+fr('3 − (1 + h)'+sup('2')+' − 2','h'))+' بێت، '+m('h′(1)')+' بدۆزەرەوە کاتێک '+m('h(x) = (g·f)(x)')+' بێت.',
+      o:[O(m('−4')),O(m('4')),O(m('−2')),O(m('−6'),1)],
+      e:'لیمیتەکە دەڵێت '+m('g(1) = 2')+' و '+m('g(1 + h) = 3 − (1 + h)'+sup('2'))+' ، کەواتە '+m('g(x) = 3 − x'+sup('2'))+' و '+m('g′(1) = −2')+'.<br>'+m('f(1) = '+rad('2 − 1')+' = 1')+' ، '+m('f′(1) = '+fr('g′(1) − 2','2f(1)')+' = '+fr('−2 − 2','2')+' = −2')+'.<br>'+m('h′(1) = g′f + g f′')+'<br>'+m('= (−2)(1) + (2)(−2) = −6')+'.'},
+    {t:'hfn',q:'ئەگەر '+m('f')+' نەخشەیەکی تاکی هێڵی بێت و '+m('f(3) = 6')+' بێت، '+m(LM('0')+' '+fr('f(x)','x'+sup('2')))+' بدۆزەرەوە.',
+      o:[O(m('0')),O(m('2')),O(m('−2')),O(NOEX,1,1)],
+      e:'نەخشەی تاکی هێڵی بە '+m('(0, 0)')+' دا دەڕوات: '+m('f(x) = ax')+'. '+m('f(3) = 6')+' ، کەواتە '+m('a = 2')+'.<br>'+m(LM('0')+' '+fr('2x','x'+sup('2'))+' = '+LM('0')+' '+fr('2','x'))+'. لای ڕاست '+m(INF)+' و لای چەپ '+m(NINF)+' ە، کەواتە لیمیت بوونی نییە.'},
+    {t:'hfn',q:'ئەگەر '+m('f')+' نەخشەیەکی هێڵی بێت و بە خاڵی بنەڕەت '+m('(0, 0)')+' دا بڕوات و '+m('f(2) = 3a + 1')+' و '+m('f(−2) = 2 − 4a')+' بێت، '+m('f(3) − f(−4)')+' بدۆزەرەوە.',
+      o:[O(m('53')),O(m('0')),O(m('35'),1),O(m('15'))],
+      e:m('f(x) = kx')+' تاکە، کەواتە '+m('f(−2) = −f(2)')+':<br>'+m('2 − 4a = −3a − 1')+' ، '+m('a = 3')+'.<br>'+m('f(2) = 10')+' ، کەواتە '+m('k = 5')+'.<br>'+m('f(3) − f(−4) = 15 + 20 = 35')+'.'},
+    {t:'hfn',q:'ئەگەر '+m('f(x) = 2x'+sup('2')+' − 4x + k')+' تەنها یەک یەکتربڕینی ناسۆیی هەبێت، '+m('2f(4) − 6k')+' بدۆزەرەوە.',
+      o:[O(m('2')),O(m('6')),O(m('24'),1),O(m('40'))],
+      e:'یەک یەکتربڕین واتە '+m('Δ = 0')+': '+m('16 − 8k = 0')+' ، '+m('k = 2')+'.<br>'+m('f(4) = 32 − 16 + 2 = 18')+'.<br>'+m('2(18) − 6(2) = 24')+'.'},
+    {t:'hder',q:'ئەگەر '+m('f(x) = bx'+sup('2')+' − 4x + 3')+' تەنها یەک یەکتربڕینی ناسۆیی هەبێت، نەخشەی '+m('g(x) = 4x'+sup('2')+' − 6bx')+' لە کام '+m('x')+' لێکەوتی ناسۆیی هەیە؟',
+      o:[O(m('x = −1')),O(m('x = 1'),1),O(m('x = −2')),O(m('x = 2'))],
+      e:m('Δ = 16 − 12b = 0')+' ، کەواتە '+m('b = '+fr('4','3'))+'.<br>'+m('g(x) = 4x'+sup('2')+' − 8x')+' ، '+m('g′(x) = 8x − 8 = 0')+' ، '+m('x = 1')+'.'},
+    {t:'hder',q:'بەهای '+m('b')+' چەندە بۆ ئەوەی نەخشەی '+m('f(x) = x'+sup('3')+' + bx − 3x'+sup('2')+' + 1')+' تەنها یەک لێکەوتی ناسۆیی هەبێت؟',
+      o:[O(m('3'),1),O(m('−1')),O(m('1')),O(m('−3'))],
+      e:m('f′(x) = 3x'+sup('2')+' − 6x + b = 0')+' دەبێت تەنها یەک ڕەگی هەبێت: '+m('36 − 12b = 0')+' ، '+m('b = 3')+'.<br>(پاشان '+m('f′(x) = 3(x − 1)'+sup('2'))+' و لێکەوتی ناسۆیی تەنها لە '+m('x = 1')+' دایە.)'},
+    {t:'hgeo',qg:G.h9,q:'بەهای '+m('b')+' چەندە کاتێک ڕاستەهێڵی '+m('bx + 2y = 2')+' ستوون بێت لەسەر ئەو ڕاستەهێڵەی لە شێوەکەی خوارەوەدا هاتووە؟',
+      o:[O(m('b = −1')),O(m('b = 1')),O(m('b = 4'),1),O(m('b = 2'))],
+      e:'ڕاستەهێڵی شێوەکە بە '+m('(−1, 0)')+' و '+m('(1, 1)')+' دا دەڕوات: لاری '+m(fr('1','2'))+' ە.<br>'+m('bx + 2y = 2')+' ، '+m('y = −'+fr('b','2')+'x + 1')+' ، لاری '+m('−'+fr('b','2'))+'.<br>ستوون: '+m(fr('1','2')+' · (−'+fr('b','2')+') = −1')+' ، کەواتە '+m('b = 4')+'.'},
+    {t:'hgeo',q:'هاوکێشەی ئەو ڕاستەهێڵەی بە دوو خاڵی '+m('(3, −2b)')+' و '+m('(5, b)')+' دا دەڕوات و هاوتەریبە لەگەڵ '+m('y = −3x')+' کامەیە؟',
+      o:[O(m('y = −3x − 5')),O(m('3x − y = 17')),O(m('y = −3x + 13'),1),O(m('3x − y = 13'))],
+      e:'لار '+m('= '+fr('b + 2b','5 − 3')+' = '+fr('3b','2')+' = −3')+' ، کەواتە '+m('b = −2')+'.<br>خاڵەکان '+m('(3, 4)')+' و '+m('(5, −2)')+'.<br>'+m('y − 4 = −3(x − 3)')+' ، '+m('y = −3x + 13')+'.'},
+    {t:'hlim',q:'کام لەم نەخشانەی خوارەوە دەرکەناری ستوونی هەیە لە '+m('x = 1')+'؟',
+      o:[O(m('f(x) = '+fr(rad('x − 1'),'x − 1'))),O(m('f(x) = ln(x − 1)')),O(m('f(x) = '+fr('sin(x − 1)','(x − 1)'+sup('2')))),O('هەموویان',1,1)],
+      e:m(fr(rad('x − 1'),'x − 1')+' = '+fr('1',rad('x − 1')))+' → '+m(INF)+'.<br>'+m('ln(x − 1)')+' → '+m(NINF)+'.<br>'+m(fr('sin(x − 1)','(x − 1)'+sup('2'))+' = '+fr('sin(x − 1)','x − 1')+' · '+fr('1','x − 1'))+' ، پارچەی یەکەم دەچێتە ١ و دووەم ناکۆتایە.<br>هەرسێکیان دەرکەناریان هەیە.'},
+    {t:'hlim',q:'دەرکەناری ستوونی نەخشەی '+m('f(x) = '+fr('tan('+fr('πx','4')+')','x'))+' بدۆزەرەوە ('+m('n')+' ژمارەی تەواوە).',
+      o:[O(m('x = 2 + 2n')),O(m('x = 0 ، x = 2 + 4n')),O(m('x = 2 + 4n'),1),O(m('x = 0 ، x = 2 + 2n'))],
+      e:m('tan θ')+' دەرکەناری هەیە لە '+m('θ = '+fr('π','2')+' + nπ')+'. لێرەدا '+m(fr('πx','4')+' = '+fr('π','2')+' + nπ')+' ، واتە '+m('x = 2 + 4n')+'.<br>لە '+m('x = 0')+' دا: '+m(LM('0')+' '+fr('tan('+fr('πx','4')+')','x')+' = '+fr('π','4'))+' (کۆتایی)، کەواتە دەرکەنار نییە.'},
+    {t:'hlim',q:'ئەگەر '+m('f(x) = '+fr('3a − 3x','x'+sup('2')+' − bx + 2'))+' لە '+m('x = 2')+' دا سفری هەبێت و لە '+m('x = −1')+' دا دەرکەناری ستوونی هەبێت، بەهای '+m(fr('b − a','b'+sup('2')))+' دەکاتە:',
+      o:[O(m(fr('5','9'))),O(m('−'+fr('5','9')),1),O(m(fr('9','5'))),O(m('−'+fr('9','5')))],
+      e:'سفر لە '+m('x = 2')+': '+m('3a − 6 = 0')+' ، '+m('a = 2')+'.<br>دەرکەنار لە '+m('x = −1')+': '+m('1 + b + 2 = 0')+' ، '+m('b = −3')+'.<br>'+m(fr('b − a','b'+sup('2'))+' = '+fr('−3 − 2','9')+' = −'+fr('5','9'))+'.'},
+    {t:'hlim',q:'ئەگەر '+m('g(x) = 5 − x')+' و '+m('f(x) = 4 − 2x'+sup('2'))+' بێت، ئەنجامی '+m('3 '+LM('1')+' (f∘g)(x) − 2(f∘g)(2)')+' بدۆزەرەوە.',
+      o:[O(m('114')),O(m('−114')),O(m('56')),O(m('−56'),1)],
+      e:m('(f∘g)(x) = 4 − 2(5 − x)'+sup('2'))+'.<br>'+m(LM('1')+' (f∘g)(x) = 4 − 2(16) = −28')+'.<br>'+m('(f∘g)(2) = 4 − 2(9) = −14')+'.<br>'+m('3(−28) − 2(−14) = −84 + 28 = −56')+'.'},
+    {t:'hlim',q:'ئەگەر '+m('g(x) = '+fr('x'+sup('2')+' − 1','x + 1'))+' و '+m('f(x) = '+fr('x'+sup('2')+' − 4','x + 2'))+' بێت، '+m(LM('−1')+' (f∘g)(x)')+' بدۆزەرەوە.',
+      o:[O(m('−3')),O(m('3')),O(m('−4'),1),O(m('4'))],
+      e:'بۆ '+m('x ≠ −1')+': '+m('g(x) = x − 1')+' ، کەواتە کاتێک '+m('x → −1')+' ، '+m('g(x) → −2')+'.<br>بۆ '+m('u ≠ −2')+': '+m('f(u) = u − 2')+'.<br>'+m(LM('−1')+' f(g(x)) = −2 − 2 = −4')+'.'},
+    {t:'hlim',q:'ئەگەر '+m('g(x) = '+fr('6x','x − 3'))+' و '+m('f(x) = '+fr('18','x − 3'))+' بێت، '+m(LM('3')+' [g(x) − f(x)]')+' بدۆزەرەوە.',
+      o:[O(m('18')),O(m('3')),O(m('6'),1),O(NOEX,0,1)],
+      e:m('g(x) − f(x) = '+fr('6x − 18','x − 3')+' = '+fr('6(x − 3)','x − 3')+' = 6')+' بۆ '+m('x ≠ 3')+' ، کەواتە لیمیتەکە '+m('6')+' ە (هەرچەندە هەر یەکێکیان بە تەنها لیمیتی نییە).'},
+    {t:'hlim',q:'ئەگەر '+m('g(x) = '+fr('3','1 − x'+sup('3')))+' و '+m('f(x) = '+fr('1','1 − x'))+' بێت، '+m(LM('1')+' [f(x) − g(x)]')+' بدۆزەرەوە.',
+      o:[O(m('−1'),1),O(m('1')),O(m('0')),O(NOEX,0,1)],
+      e:m('f − g = '+fr('1 + x + x'+sup('2')+' − 3','1 − x'+sup('3')))+'<br>'+m('= '+fr('(x + 2)(x − 1)','−(x − 1)(x'+sup('2')+' + x + 1)'))+'<br>'+m('= −'+fr('x + 2','x'+sup('2')+' + x + 1'))+' ، '+m('x → 1')+': '+m('−'+fr('3','3')+' = −1')+'.'},
+    {t:'hlim',q:'لاری ڕاستەهێڵی '+m('ay − bx + 1 = 0')+' بدۆزەرەوە کاتێک نەخشەی '+ml('f(x) = '+pw([['ax − 2','x ≤ −1'],['4','−1 < x < 3'],['1 − bx','x ≥ 3']]))+' خاڵی پچڕانی نەبێت.',
+      o:[O(m(fr('1','6')),1),O(m('−'+fr('1','6'))),O(m('6')),O(m('−6'))],
+      e:'بەردەوام لە '+m('x = −1')+': '+m('−a − 2 = 4')+' ، '+m('a = −6')+'.<br>بەردەوام لە '+m('x = 3')+': '+m('1 − 3b = 4')+' ، '+m('b = −1')+'.<br>'+m('ay = bx − 1')+' ، لار '+m('= '+fr('b','a')+' = '+fr('−1','−6')+' = '+fr('1','6'))+'.'},
+    {t:'hlim',q:'بەهای '+m('2b − 4a')+' بدۆزەرەوە کاتێک نەخشەی '+ml('f(x) = '+pw([['ax'+sup('2')+' − 4x + 3','x ≥ 1'],['x'+sup('2')+' − 2bx','x < 1']]))+' خاڵی پچڕانی نەبێت و '+m('f(−1) = 2')+' بێت.',
+      o:[O(m('−'+fr('1','2'))),O(m(fr('1','2'))),O(m('3')),O(m('−3'),1)],
+      e:m('f(−1) = 1 + 2b = 2')+' ، '+m('b = '+fr('1','2'))+'.<br>بەردەوام لە '+m('x = 1')+': '+m('a − 4 + 3 = 1 − 2b = 0')+' ، '+m('a = 1')+'.<br>'+m('2b − 4a = 1 − 4 = −3')+'.'},
+    {t:'hlim',q:'ئەگەر '+m('f(x) = −3x')+' و '+m('g(x) = ')+ml(pw([[fr('x'+sup('2')+' − 4','x − 2'),'x ≠ 2'],['4','x = 2']]))+' بێت، '+m(LM('2')+' (f∘g)(x)')+' بدۆزەرەوە.',
+      o:[O(m('4')),O(m('−12'),1),O(m('12')),O(NOEX,0,1)],
+      e:'بۆ '+m('x ≠ 2')+': '+m('g(x) = x + 2')+' ، کەواتە '+m('g(x) → 4')+'.<br>'+m('f')+' بەردەوامە: '+m('f(4) = −12')+'.'},
+    {t:'hder',q:'لێکەوتی نەخشەی '+m('f(x) = x'+sup('2')+' + 2x')+' لە خاڵی '+m('(x, y)')+' دا بە خاڵی '+m('(1, 2)')+' دا دەڕوات. '+m('x')+' ی خاڵی لێکەوتنەکە چەندە؟',
+      o:[O(m('x = 0 ، x = 2'),1),O(m('x = 0 ، x = −2')),O(m('x = 1 ، x = 0')),O(m('x = 1 ، x = 2'))],
+      e:'لێکەوت لە '+m('x = t')+': '+m('y = t'+sup('2')+' + 2t + (2t + 2)(x − t)')+'.<br>بە '+m('(1, 2)')+' دا: '+m('2 = t'+sup('2')+' + 2t + (2t + 2)(1 − t)')+' ، واتە '+m('2 = −t'+sup('2')+' + 2t + 2')+'.<br>'+m('t(t − 2) = 0')+' ، کەواتە '+m('t = 0')+' یان '+m('t = 2')+'.'},
+    {t:'hder',q:'لێکەوتی نەخشەی '+m('h')+' لە خاڵی '+m('(2, −4)')+' دا بە خاڵی '+m('(1, −2)')+' دا دەڕوات. '+m('h(−2) + 5h′(−2)')+' بدۆزەرەوە کاتێک '+m('h')+' جووت بێت.',
+      o:[O(m('4')),O(m('−4')),O(m('6'),1),O(m('−6'))],
+      e:'لاری لێکەوت '+m('h′(2) = '+fr('−4 − (−2)','2 − 1')+' = −2')+'.<br>جووت: '+m('h(−2) = h(2) = −4')+' و '+m('h′(−2) = −h′(2) = 2')+'.<br>'+m('−4 + 5(2) = 6')+'.'},
+    {t:'hder',q:'لێکەوتی نەخشەی '+m('g')+' لە خاڵی '+m('(4, 3)')+' دا بە خاڵی '+m('(−1, 2)')+' دا دەڕوات. '+m('2g(−4) + 5g′(4)')+' بدۆزەرەوە کاتێک '+m('g')+' نەخشەیەکی تاک بێت.',
+      o:[O(m('−7')),O(m('7')),O(m('−5'),1),O(m('5'))],
+      e:'لاری لێکەوت '+m('g′(4) = '+fr('3 − 2','4 − (−1)')+' = '+fr('1','5'))+'.<br>تاک: '+m('g(−4) = −g(4) = −3')+'.<br>'+m('2(−3) + 5 · '+fr('1','5')+' = −6 + 1 = −5')+'.'},
+    {t:'hgeo',q:'ئەگەر دووری خاڵی '+m('(a, 6)')+' لە ڕاستەهێڵی '+m('x = 3')+' بکاتە '+m('5')+' بە مەرجێک '+m('a < 0')+' بێت، '+m(LM('2')+' '+fr('x'+sup('3')+' + a'+sup('3'),'x − 2'))+' بدۆزەرەوە.',
+      o:[O(m('2')),O(m('−4')),O(m('6')),O(m('12'),1)],
+      e:m('|a − 3| = 5')+' ، '+m('a = 8')+' یان '+m('a = −2')+' ، و '+m('a < 0')+' کەواتە '+m('a = −2')+'.<br>'+m(LM('2')+' '+fr('x'+sup('3')+' − 8','x − 2'))+'<br>'+m('= '+LM('2')+' (x'+sup('2')+' + 2x + 4) = 12')+'.'},
+    {t:'hlim',q:'ئەگەر '+m('3a − x'+sup('2')+' ≤ f(x) ≤ x'+sup('2')+' + a')+' بێت، '+m(LM('2')+' f(x)')+' بدۆزەرەوە، بە زانینی ئەوەی بەپێی تیۆرەمی ساندویچ لیمیتەکە هەیە.',
+      o:[O(m('4')),O(m('−4')),O(m('8'),1),O(m('−8'))],
+      e:'بۆ ئەوەی ساندویچ کار بکات، دەبێت دوو لیمیتەکە یەکسان بن: '+m('3a − 4 = 4 + a')+' ، '+m('a = 4')+'.<br>'+m(LM('2')+' f(x) = 4 + 4 = 8')+'.'},
+    {t:'hfn',q:'کام لەم نەخشانەی خوارەوە بوارەکەی '+m('(−∞ , −3]')+' و مەوداکەی '+m('[−3 , +∞)')+' ە؟',
+      o:[O(m('f(x) = '+rad('−3 − x')+' − 3'),1),O(m('f(x) = −'+rad('−3 − x')+' − 3')),O(m('f(x) = '+rad('−3 − x')+' + 3')),O('هەموویان',0,1)],
+      e:'بوار: '+m('−3 − x ≥ 0')+' ، '+m('x ≤ −3')+' (هەرسێکیان).<br>مەودا: '+m(rad('−3 − x')+' ≥ 0')+' ، لە یەکەمدا '+m('y ≥ −3')+' ؛ لە دووەمدا '+m('y ≤ −3')+' ؛ لە سێیەمدا '+m('y ≥ 3')+'.<br>تەنها یەکەم ڕاستە.'},
+    {t:'hgeo',q:'ئەگەر دووری خاڵی '+m('(5, b)')+' لە ڕاستەهێڵی '+m('x + y = 0')+' بکاتە '+m('5'+rad('2'))+' ، بەها یان بەهاکانی '+m('b')+' چەندە؟',
+      o:[O(m('5')),O(m('5 ، −10')),O(m('5 ، −15'),1),O(m('−8'))],
+      e:m(fr('|5 + b|',rad('2'))+' = 5'+rad('2'))+' ، '+m('|5 + b| = 10')+'.<br>'+m('b = 5')+' یان '+m('b = −15')+'.'},
+    {t:'hfn',qg:function(){return htbl([['x','−6','−3','4','5'],['f(x)','93','12','33','60'],['g(x)','−66','48','−36','0']]);},q:'وا دابنێ '+m('f')+' نەخشەیەکی جووتی بەردەوام و '+m('g')+' نەخشەیەکی تاکی بەردەوام بێت. خشتەی خوارەوە چەند بەهایەکمان دەدات، '+m('2f(−5) − 3g(6)')+' بدۆزەرەوە.',
+      o:[O(m('−78'),1),O(m('−318')),O(m('−195')),O(NONEP,0,1)],
+      e:'جووت: '+m('f(−5) = f(5) = 60')+'.<br>تاک: '+m('g(6) = −g(−6) = 66')+'.<br>'+m('2(60) − 3(66) = 120 − 198 = −78')+'.'},
+    {t:'hder',q:'ئەگەر '+m('f')+' و '+m('g')+' دوو نەخشە بن توانای داتاشرانیان هەبێت و '+m('(f∘g)′(−2) = 12')+' بێت، '+m('g′(−2)')+' چەندە؟ بە زانینی '+m('f′(5) = 4')+' و '+m('g(−2) = 5')+'.',
+      o:[O(m('5')),O(m('−5')),O(m('−3')),O(m('3'),1)],
+      e:'یاسای زنجیرە: '+m('(f∘g)′(−2) = f′(g(−2)) · g′(−2)')+'<br>'+m('= f′(5) · g′(−2)')+'.<br>'+m('12 = 4 · g′(−2)')+' ، '+m('g′(−2) = 3')+'.'},
+    {t:'hfn',q:'ئەگەر '+ml('f(x) = '+pw([['x'+sup('2')+' − 9','x < 1'],['−x − 3','x ≥ 1']]))+' بێت، کام لەمانەی خوارەوە یەکسانە بە '+m('f(x − 3)')+' کاتێک '+m('x < 4')+'؟',
+      o:[O(m('−x')),O(m('−x(x − 6)')),O(m('x(x − 6)'),1),O(m('x'))],
+      e:m('x < 4')+' ، کەواتە '+m('x − 3 < 1')+' و بەشی یەکەم بەکاردێت:<br>'+m('f(x − 3) = (x − 3)'+sup('2')+' − 9')+'<br>'+m('= x'+sup('2')+' − 6x = x(x − 6)')+'.'},
+    {t:'hgeo',q:'سێ خاڵی '+m('C(k, 9) ، B(2, 5) ، A(1, 3)')+' لەسەر یەک ڕاستەهێڵن. دووری خاڵی '+m('C')+' لە ڕاستەهێڵی '+m('3x + 4y − 38 = 0')+' بدۆزەرەوە.',
+      o:[O(m('1')),O(m('2'),1),O(m('3')),O(m('4'))],
+      e:'لاری '+m('AB = '+fr('5 − 3','2 − 1')+' = 2')+' ، لاری '+m('BC = '+fr('9 − 5','k − 2')+' = 2')+' ، کەواتە '+m('k = 4')+'.<br>دووری '+m('C(4, 9)')+': '+m(fr('|3(4) + 4(9) − 38|',rad('9 + 16'))+' = '+fr('10','5')+' = 2')+'.'},
+    {t:'hlim',q:'ئەگەر '+m(LM('c')+' f(x) = 4')+' بێت، '+m(LM('c')+' [−2f(x) + 1]')+' بدۆزەرەوە.',
+      o:[O(m('−9')),O(m('−8')),O(m('−7'),1),O(m('9'))],
+      e:m('−2(4) + 1 = −7')+'.'},
+    {t:'hfn',q:'ئەگەر '+m('f(x) = 2x − 4')+' و '+m('g(x) = '+rad('x − 1'))+' بێت، یەکتربڕینی ستوونی نەخشەی '+m('(f∘g)(x)')+' کامەیە؟',
+      o:[O(m('(0, 0)')),O(m('(0, −4)')),O(m('(0, −5)')),O(NO,1,1)],
+      e:m('(f∘g)(x) = 2'+rad('x − 1')+' − 4')+' و بوارەکەی '+m('x ≥ 1')+' ە.<br>'+m('x = 0')+' لە بواردا نییە، کەواتە یەکتربڕینی ستوونی نییە.'},
+    {t:'hlim',q:'بەهای '+m('b')+' چەندە بۆ ئەوەی نەخشەی '+ml('f(x) = '+pw([[fr('x'+sup('2')+' − b'+sup('2'),'x − b'),'x ≠ b'],['8','x = b']]))+' بەردەوام بێت؟',
+      o:[O(m('4'),1),O(m('2')),O(m(fr('1','4'))),O(NONEP,0,1)],
+      e:m(LM('b')+' '+fr('x'+sup('2')+' − b'+sup('2'),'x − b')+' = '+LM('b')+' (x + b) = 2b')+'.<br>بەردەوامی: '+m('2b = 8')+' ، '+m('b = 4')+'.'},
+    {t:'hfn',q:'ئەگەر خاڵی '+m('(1, 2)')+' لەسەر نەخشەی '+m('f(x)')+' بێت، کام لەم خاڵانەی خوارەوە دەکەوێتە سەر نەخشەی '+m('−f(x + 2)')+'؟',
+      o:[O(m('(−1, 2)')),O(m('(−1, −2)'),1),O(m('(3, 2)')),O(m('(3, −2)'))],
+      e:m('x + 2 = 1')+' ، کەواتە '+m('x = −1')+' (گواستنەوە ٢ یەکە بۆ چەپ).<br>'+m('−')+' ی دەرەوە '+m('y')+' هەڵدەگەڕێنێتەوە: '+m('y = −2')+'.<br>کەواتە '+m('(−1, −2)')+'.'},
+    {t:'hfn',qg:G.h36,q:'ئەگەر '+m('f(x)')+' نەخشەیەکی تاک بێت و بەشێکی نەخشەکەی لە شێوەکەی خوارەوە دەردەکەوێت، بەهای '+m('b')+' بدۆزەرەوە ئەگەر '+m('f(2) − f(−1) = f(b)')+' بێت و بواری '+m('f')+' دەکاتە '+m('ℝ − {0}')+'.',
+      o:[O(m('b = 6')),O(m('b = −6'),1),O(m('b = 3')),O(m('b = −3'))],
+      e:'بۆ '+m('x > 0')+': '+m('f(x) = 3 − x')+'. کەواتە '+m('f(2) = 1')+'.<br>تاک: '+m('f(−1) = −f(1) = −2')+'.<br>'+m('f(b) = 1 − (−2) = 3')+'. '+m('3 − x = 3')+' دەدات '+m('x = 0')+' کە لە بواردا نییە، کەواتە '+m('b < 0')+'.<br>'+m('f(b) = −f(−b) = −(3 + b) = 3')+' ، '+m('b = −6')+'.'},
+    {t:'hfn',qg:function(){return htbl([['x','−4','−3','−2','−1','0','1','2','3','4'],['y','5','a','1','3','0','−3','b','−4','−5']]);},q:'ئەگەر '+m('f')+' نەخشەیەکی تاک بێت و ئەم خاڵانەی خشتەکە ('+m('x , y = f(x)')+') بکەونە سەر نەخشەکەی، '+m('6f(b) − 2f(a)')+' بدۆزەرەوە.',
+      o:[O(m('18')),O(m('4')),O(m('13')),O(m('28'),1)],
+      e:m('f(3) = −4')+' ، تاک: '+m('f(−3) = 4')+' ، کەواتە '+m('a = 4')+'.<br>'+m('f(−2) = 1')+' ، تاک: '+m('f(2) = −1')+' ، کەواتە '+m('b = −1')+'.<br>'+m('6f(−1) − 2f(4) = 6(3) − 2(−5)')+'<br>'+m('= 18 + 10 = 28')+'.'},
+    {t:'hlim',q:'ئەگەر '+m(LM('c')+' [3f(x) − 2g(x)] = 4')+' و '+m(LM('c')+' [2f(x) + 3g(x)] = 7')+' بێت و لیمیتی '+m('f')+' و '+m('g')+' هەردووکیان هەبێت، '+m(LM('c')+' [f(x)g(x)]')+' بدۆزەرەوە.',
+      o:[O(m('8')),O(m('−8')),O(m('2'),1),O(m('−2'))],
+      e:'با '+m('A = '+LM('c')+' f')+' و '+m('B = '+LM('c')+' g')+':<br>'+m('3A − 2B = 4')+' و '+m('2A + 3B = 7')+'.<br>یەکەم × ٣ و دووەم × ٢ : '+m('9A − 6B = 12')+' و '+m('4A + 6B = 14')+' ، کۆ: '+m('13A = 26')+' ، '+m('A = 2')+' ، '+m('B = 1')+'.<br>'+m('AB = 2')+'.'},
+    {t:'hlim',q:'ئەگەر '+m('f(x) = '+fr('1','x'+sup('2')))+' و '+m('g(x) = '+fr('cos'+sup('2')+'(2x)','x'+sup('2')))+' بێت، '+m(LM('0')+' [f(x) − g(x)]')+' دەکاتە:',
+      o:[O(m('4'),1),O(m('2')),O(m(fr('1','4'))),O(m('1'))],
+      e:m('f − g = '+fr('1 − cos'+sup('2')+'(2x)','x'+sup('2'))+' = '+fr('sin'+sup('2')+'(2x)','x'+sup('2')))+'<br>'+m('= (2 · '+fr('sin 2x','2x')+')'+sup('2'))+'.<br>'+m('x → 0')+': '+m('(2 · 1)'+sup('2')+' = 4')+'.'},
+    {t:'hlim',q:'کام لەمانەی خوارەوە دوو نەخشەی یەکسانە لە هەموو بەهایەکی '+m('x')+' جگە لە '+m('x = 1')+'؟',
+      o:[O(m('f(x) = '+fr('x'+sup('2')+' − 1','x + 1')+' ؛ g(x) = x + 1')),O(m('f(x) = '+fr('x − 1',rad('x')+' − 1')+' ؛ g(x) = '+rad('x')+' − 1')),O(m('f(x) = '+fr('x'+sup('3')+' − 1','x − 1')+' ؛ g(x) = x'+sup('2')+' + x + 1'),1),O(m('f(x) = '+fr('x'+sup('2')+' − 4','x − 2')+' ؛ g(x) = x − 2'))],
+      e:m(fr('x'+sup('3')+' − 1','x − 1')+' = x'+sup('2')+' + x + 1')+' بۆ هەموو '+m('x ≠ 1')+' ، و '+m('f')+' تەنها لە '+m('x = 1')+' دا پێناسە نەکراوە.<br>ئەوانی تر: '+m('x − 1 ≠ x + 1')+' ؛ '+m(fr('x − 1',rad('x')+' − 1')+' = '+rad('x')+' + 1 ≠ '+rad('x')+' − 1')+' ؛ '+m(fr('x'+sup('2')+' − 4','x − 2')+' = x + 2 ≠ x − 2')+'.'}
+  ];
+  HQ.forEach(function(x,i){x.c='h';x.src='پرسیاری قورس · تاقیکردنەوەی پەیمانگا';});
+  QS=QS.concat(HQ);
+  /* true/false versions of the hard questions: the statement gives the question plus a proposed answer */
+  var HTF=HQ.filter(function(x){return x.o.every(function(o){return !o.pin&&!o.ref;});}).map(function(x,i){
+    return {id:'hq'+i,t:x.t,c:'h',derive:x};
+  });
+  TF=TF.concat(HTF);
+
+
+  /* ---------- chapter 4 (exercise paper, questions 1-50) ---------- */
+  [['dlm','لیمیت و لۆپیتاڵ'],['dtn','لێکەوت و داتاشین'],['drr','ڕێژەی پەیوەست و جووڵە'],['ddf','داتاشراوی و بەردەوامی']].forEach(function(t){TOPICS.push({id:t[0],n:t[1],c:'4'});});
+  G.d14=function(){return graph({f:function(x){return 3-(x-2)*(x-2);},x:[-1,5],y:[-2,5],ticks:1,w:300,h:240,label:'f and its tangent at x = 3',dsegs:[[[2,4],[4.5,-1]]],pts:[{x:3,y:2}]});};
+  G.d36=function(){return graph({f:function(x){return x*x/3-3;},x:[-4,4],y:[-4,3],ticks:1,w:300,h:220,label:"graph of g′"});};
+  var E=function(){return Array.prototype.slice.call(arguments).join('<br>');};
+  var C4=[
+    {t:'dtn',q:'ئەگەر '+m('f(x) = 3ax'+sup('3')+' + 3')+' و '+m('f′(3) = −162')+' بێت، '+m('f(2)')+' بدۆزەرەوە.',
+      o:[O(m('51')),O(m('−51')),O(m('−45'),1),O(m('2'))],
+      e:E(m('f′(x) = 9ax'+sup('2')),m('81a = −162')+' ، '+m('a = −2'),m('f(2) = 3(−2)(8) + 3 = −45'))},
+    {t:'dtn',q:'ئەگەر '+m('f(x) = ln'+fr('1 − e'+sup('4x'),'1 + e'+sup('4x')))+' بێت، '+m('f′(x)')+' بدۆزەرەوە.',
+      o:[O(m('f′(x) = '+fr('8e'+sup('4x'),'1 − e'+sup('8x')))),O(m('f′(x) = '+fr('−8e'+sup('4x'),'1 − e'+sup('8x'))),1),O(m('f′(x) = '+fr('−4e'+sup('4x'),'1 − e'+sup('8x')))),O(m('f′(x) = '+fr('4e'+sup('4x'),'1 − e'+sup('8x'))))],
+      e:E(m('f = ln(1 − e'+sup('4x')+') − ln(1 + e'+sup('4x')+')'),m('f′ = '+fr('−4e'+sup('4x'),'1 − e'+sup('4x'))+' − '+fr('4e'+sup('4x'),'1 + e'+sup('4x'))),m('= '+fr('−4e'+sup('4x')+'[(1 + e'+sup('4x')+') + (1 − e'+sup('4x')+')]','1 − e'+sup('8x'))+' = '+fr('−8e'+sup('4x'),'1 − e'+sup('8x'))))},
+    {t:'dtn',q:'هاوکێشەی لێکەوتی نەخشەی '+m('f(x) = e'+sup('−2x')+' cos x')+' لە خاڵی '+m('(0, f(0))')+' دا کامەیە؟',
+      o:[O(m('y = −2x + 1'),1),O(m('y = −2x − 1')),O(m('y = −x + 1')),O(m('y = 2x + 1'))],
+      e:E(m('f(0) = 1'),m('f′ = −2e'+sup('−2x')+' cos x − e'+sup('−2x')+' sin x')+' ، '+m('f′(0) = −2'),m('y = −2x + 1'))},
+    {t:'dtn',q:'کام لەم خاڵانە دەکەونە سەر بازنەی '+m('x'+sup('2')+' + y'+sup('2')+' = 25')+' کاتێک لاری لێکەوتەکەی '+m(fr('3','4'))+' بێت؟',
+      o:[O(m('(3, −4) ، (−3, 4)'),1),O(m('(3, 4) ، (−3, 4)')),O(m('(−3, −4) ، (3, 4)')),O(m('(−4, 3) ، (4, −3)'))],
+      e:E(m('y′ = −'+fr('x','y')+' = '+fr('3','4')+' ← y = −'+fr('4x','3')),m('x'+sup('2')+' + '+fr('16x'+sup('2'),'9')+' = 25 ← x = ±3'),'کەواتە '+m('(3, −4)')+' و '+m('(−3, 4)')+'.')},
+    {t:'dtn',q:'ئەگەر '+m('x'+sup('2')+' + ln y = e'+sup('y'))+' بێت، '+m('y′')+' بدۆزەرەوە.',
+      o:[O(m('y′ = '+fr('2xy','ye'+sup('y')+' − 1')),1),O(m('y′ = '+fr('−2xy','ye'+sup('y')+' − 1'))),O(m('y′ = '+fr('xy','ye'+sup('y')+' − 1'))),O(m('y′ = '+fr('2xy','ye'+sup('y')+' + 1')))],
+      e:E(m('2x + '+fr('y′','y')+' = e'+sup('y')+'y′'),m('y′(e'+sup('y')+' − '+fr('1','y')+') = 2x'),m('y′ = '+fr('2xy','ye'+sup('y')+' − 1')))},
+    {t:'drr',q:'لولەکێکی بازنەیی وەستاو نیوەتیرەکەی '+m('4 cm')+' ە و بە تێکڕای '+m('8π cm'+sup('3')+'/s')+' ئاوی تێدەکرێت. تێکڕای گۆڕانی بەرزی ئاو چەندە؟',
+      o:[O(m('2 cm/s')),O(m(fr('1','4')+' cm/s')),O(m(fr('1','2')+' cm/s'),1),O(m('4 cm/s'))],
+      e:E(m('V = πr'+sup('2')+'h = 16πh'),m('dV/dt = 16π · dh/dt = 8π'),m('dh/dt = '+fr('1','2')+' cm/s'))},
+    {t:'drr',q:'بالۆنێک لە '+m('500 ft')+' دووری چاوەڕێکەرەوە بەرز دەبێتەوە. گۆشەی ڕوانین '+m(fr('π','4'))+' ە و بە '+m('0.14 rad/min')+' زیاد دەکات. تێکڕای بەرزبوونەوەی بالۆنەکە بدۆزەرەوە.',
+      o:[O(m('14 ft/min')),O(m('140 ft/min'),1),O(m('1400 ft/min')),O(OTH)],
+      e:E(m('tan θ = '+fr('h','500')),m('sec'+sup('2')+'θ · θ′ = '+fr('h′','500')),m('h′ = 500 · 2 · 0.14 = 140 ft/min'))},
+    {t:'dlm',q:'بە بەکارهێنانی لۆپیتاڵ '+m(LM('e')+' '+fr('ln x − 1','e/x − 1'))+' بدۆزەرەوە.',
+      o:[O(m('−e')),O(m('−1'),1),O(m('1')),O(m('2'))],
+      e:E(m(fr('1/x','−e/x'+sup('2'))+' = −'+fr('x','e'))+' ، کاتێک '+m('x → e')+':',m('−1'))},
+    {t:'drr',q:'لاکێشەیەک ڕووبەرەکەی '+m('46 m'+sup('2'))+' ە و پانیەکەی '+m('x')+' مەترە. تێکڕای گۆڕانی چیوەکەی بە گۆڕانی '+m('x')+' بدۆزەرەوە.',
+      o:[O(m('2(1 + '+fr('46','x'+sup('2'))+')')),O(m('2(1 − '+fr('46','x'+sup('2'))+')'),1),O(m('1 − '+fr('46','x'))),O(m('1 − '+fr('46','x'+sup('2'))))],
+      e:E(m('P = 2(x + '+fr('46','x')+')'),m('dP/dx = 2(1 − '+fr('46','x'+sup('2'))+')'))},
+    {t:'dtn',q:'ئەگەر '+m('y'+sup('3')+' + xy − 3cos x = 5')+' بێت، '+m(fr('dy','dx'))+' لە خاڵی '+m('(0, 2)')+' دا بدۆزەرەوە.',
+      o:[O(m('−'+fr('1','2'))),O(m('−'+fr('5','6'))),O(m(fr('5','6'))),O(m('−'+fr('1','6')),1)],
+      e:E(m('3y'+sup('2')+'y′ + y + xy′ + 3sin x = 0'),'لە '+m('(0, 2)')+': '+m('12y′ + 2 = 0'),m('y′ = −'+fr('1','6')))},
+    {t:'dtn',q:'لێکەوتی نەخشەی '+m('f(x) = x + 32x'+sup('−1'))+' لە '+m('x = −4')+' بدۆزەرەوە.',
+      o:[O(m('−4')),O(m('−1'),1),O(m('1')),O(m('4'))],
+      e:E(m('f′ = 1 − '+fr('32','x'+sup('2'))),m('f′(−4) = 1 − 2 = −1'))},
+    {t:'dtn',qg:G.d14,q:'وێنەی نەخشەی '+m('f')+' و لێکەوتەکەی لە '+m('x = 3')+' دا نیشان دراوە. '+m('4f(3) − 3f′(3)')+' بدۆزەرەوە.',
+      o:[O(m('8')),O(m('12')),O(m('14'),1),O(m('18'))],
+      e:E(m('f(3) = 2')+' ، لاری لێکەوتەکە '+m('f′(3) = −2'),m('4(2) − 3(−2) = 14'))},
+    {t:'dtn',q:'ئەگەر لێکەوتی '+m('f(x) = '+fr('1',rad('x − 1')))+' لە '+m('x = 5')+' بە هاوکێشەی '+m('x + by = 13')+' بێت، '+m('b')+' چەندە؟',
+      o:[O(m('4')),O(m('8')),O(m('12')),O(m('16'),1)],
+      e:E(m('f(5) = '+fr('1','2')+' ، f′(5) = −'+fr('1','2')+' · 8'+sup('−3/2')+' = −'+fr('1','16')),'لاری ڕاستەهێڵ '+m('−'+fr('1','b')+' = −'+fr('1','16'))+' ، '+m('b = 16'),'پشکنین: '+m('5 + 16 · '+fr('1','2')+' = 13'))},
+    {t:'drr',q:'ڕووبەری بازنەیەک بە '+m('36π cm'+sup('2')+'/min')+' و چیوەکەی بە '+m('18π cm/min')+' زیاد دەکات. دریژی نیوەتیرەی بازنەکە چەندە؟',
+      o:[O(m('2 cm'),1),O(m('2'+rad('2')+' cm')),O(m('4 cm')),O(m('8 cm'))],
+      e:E(m('C′ = 2πr′ = 18π ← r′ = 9'),m('A′ = 2πr · r′ = 36π'),m('18πr = 36π ← r = 2 cm'))},
+    {t:'dlm',q:'بە لۆپیتاڵ '+m(LM('1')+' '+fr('3x'+sup('2')+' − 3','ln x'+sup('3')))+' بدۆزەرەوە.',
+      o:[O(m('1')),O(m('2'),1),O(m('3')),O(m('6'))],
+      e:E(m('ln x'+sup('3')+' = 3ln x'),m(LM('1')+' '+fr('6x','3/x')+' = '+fr('6','3')+' = 2'))},
+    {t:'dtn',q:'ئەگەر '+m('g(x) = '+fr('−1','tan x'))+' و '+m('f(x) = 8cos x')+' بن و تێکڕای گۆڕانی هەردووکیان یەکسان بێت، بەهای '+m('sin x')+' بدۆزەرەوە.',
+      o:[O(m(fr('1','2'))),O(m(fr('1',rad('2')))),O(m(fr('−1',rad('2')))),O(m('−'+fr('1','2')),1)],
+      e:E(m('g′ = (−cot x)′ = '+fr('1','sin'+sup('2')+'x')+' ، f′ = −8sin x'),m('sin'+sup('3')+'x = −'+fr('1','8')),m('sin x = −'+fr('1','2')))},
+    {t:'drr',q:'تیرێک بە خێرایی '+m('40 m/s')+' بۆ ئاسمان هەڵدەدرێت و بەرزییەکەی '+m('s(t) = 40t − 5t'+sup('2'))+' ە. کەی دەگاتە بەرزترین خاڵ؟',
+      o:[O(m('2 s')),O(m('4 s'),1),O(m('8 s')),O(m('10 s'))],
+      e:E(m('v = 40 − 10t = 0'),m('t = 4 s'))},
+    {t:'drr',q:'گوێیەک بە '+m('s(t) = at'+sup('2')+' + bt + 155')+' بەرز دەبێتەوە. شتەکە دوای '+m('5')+' چرکە دەگاتە ئەوپەڕی بەرزی و تاوانەکەی '+m('−9.8')+' ە. '+m('a, b')+' بدۆزەرەوە.',
+      o:[O(m('a = −9.8 ، b = 49')),O(m('a = −4.9 ، b = 49'),1),O(m('a = 49 ، b = −4.9')),O(m('a = 4.9 ، b = 49'))],
+      e:E(m('s″ = 2a = −9.8 ← a = −4.9'),m('v(5) = 2a(5) + b = 0 ← b = 49'))},
+    {t:'drr',q:'دوو ژمارەی موجەب کۆکەیان '+m('16')+' ە. تێکڕای گۆڕانی ئەنجامی لێکدانیان بە گۆڕانی '+m('x')+' (یەکێکیان) بدۆزەرەوە.',
+      o:[O(m('16 + 2x')),O(m('16x − 2')),O(m('16 − 2x'),1),O(m('2x − 16'))],
+      e:E(m('y = 16 − x'),m('P = x(16 − x)'),m('dP/dx = 16 − 2x'))},
+    {t:'dtn',q:'هاوکێشەی ئەستوونی (ستوونیی) لەسەر ڕووکردنی '+m('x'+sup('2')+' + ln(x + y) = 1')+' لە خاڵی '+m('(1, 0)')+' چەندە؟',
+      o:[O(m('y = 3(x − 1)')),O(m('y = −'+fr('1','3')+'(x − 1)')),O(m('y = '+fr('1','3')+'(x + 1)')),O(m('y = '+fr('1','3')+'(x − 1)'),1)],
+      e:E(m('2x + '+fr('1 + y′','x + y')+' = 0'),'لە '+m('(1, 0)')+': '+m('2 + 1 + y′ = 0 ← y′ = −3'),'لاری ئەستوون '+m(fr('1','3'))+': '+m('y = '+fr('1','3')+'(x − 1)'))},
+    {t:'dtn',q:'ژمارەی لێکەوتە ناسۆییەکانی '+m('y'+sup('4')+' = y'+sup('2')+' − x'+sup('2'))+' چەندە؟',
+      o:[O(m('1')),O(m('2'),1),O(m('3')),O(NO)],
+      e:E(m('4y'+sup('3')+'y′ = 2yy′ − 2x ← y′ = '+fr('−x','y(2y'+sup('2')+' − 1)')),m('y′ = 0 ← x = 0 ← y'+sup('4')+' = y'+sup('2')),m('y = ±1')+' (خاڵی '+m('y = 0')+' بنەڕەتە و ناگرێتەوە).','کەواتە '+m('2')+' خاڵ.')},
+    {t:'dtn',q:'ئەو خاڵانە بدۆزەرەوە کە لە '+m('25x'+sup('2')+' + 16y'+sup('2')+' + 200x − 160y + 400 = 0')+' دا لێکەوتی ناسۆیی هەیە.',
+      o:[O(m('(−4, 0)')),O(m('(−4, 10)')),O('هەردووکیان ('+m('A')+' و '+m('B')+')',1),O(OTH)],
+      e:E(m('25(x + 4)'+sup('2')+' + 16(y − 5)'+sup('2')+' = 400'),'ئەلیپس، ناوەند '+m('(−4, 5)')+' و '+m('b = 5')+' (ئاڕاستەی '+m('y')+').','لێکەوتی ناسۆیی لە '+m('y = 0')+' و '+m('y = 10')+': '+m('(−4, 0)')+' و '+m('(−4, 10)'))},
+    {t:'dtn',q:'هاوکێشەی پیرگەی '+m('f(x) = ax'+sup('2')+' + bx + c')+' بدۆزەرەوە کە بە '+m('(0, 1)')+' دا دەڕوات و ڕاستەهێڵی '+m('y = x − 1')+' لە '+m('(1, 0)')+' دا دەبێتە لێکەوتی.',
+      o:[O(m('f(x) = 2x'+sup('2')+' − 3x + 1'),1),O(m('f(x) = 2x'+sup('2')+' + 3x + 1')),O(m('f(x) = 2x'+sup('2')+' − 3x − 1')),O(m('f(x) = −2x'+sup('2')+' + 3x + 1'))],
+      e:E(m('c = 1')+' ، '+m('f(1) = a + b + 1 = 0'),m('f′(1) = 2a + b = 1'),m('a = 2 ، b = −3'))},
+    {t:'dtn',q:'ئەگەر '+m('f(x) = g(x'+sup('2')+')h(x)')+' بێت و '+m('g(1) = 1 ، g′(1) = −1 ، h(1) = −2 ، h′(1) = 3')+'، '+m('f′(1)')+' بدۆزەرەوە.',
+      o:[O(m('−10')),O(m('−9')),O(m('−7')),O(m('7'),1)],
+      e:E(m('f′ = 2x·g′(x'+sup('2')+')h(x) + g(x'+sup('2')+')h′(x)'),m('= 2(1)(−1)(−2) + (1)(3) = 7'))},
+    {t:'dtn',q:'لێکەوتی نەخشەی '+m('f')+' لە خاڵی '+m('(−1, 3)')+' بە خاڵی '+m('(0, 1)')+' دا دەڕوات. '+m('f′(−1) + f(−1)')+' بدۆزەرەوە.',
+      o:[O(m('1'),1),O(m('−2')),O(m('3')),O(m('−1'))],
+      e:E('لاری لێکەوت: '+m(fr('1 − 3','0 + 1')+' = −2')+' ، کەواتە '+m('f′(−1) = −2'),m('f(−1) = 3'),m('−2 + 3 = 1'))},
+    {t:'dtn',q:'بە بەکارهێنانی پرسیاری پێشوو، '+m('g(x) = xf(x)')+' ە. هاوکێشەی لێکەوتی '+m('g')+' لە '+m('x = −1')+' بدۆزەرەوە.',
+      o:[O(m('y = 5x − 2')),O(m('y = 5x + 2'),1),O(m('y = −5x + 2')),O(m('y = 5x − 1'))],
+      e:E(m('g(−1) = −f(−1) = −3'),m('g′ = f + xf′ ← g′(−1) = 3 + (−1)(−2) = 5'),m('y + 3 = 5(x + 1) ← y = 5x + 2'))},
+    {t:'ddf',q:'ئەگەر '+m('f(x) = ')+pw([[m('x'+sup('2')+' − 1'),m('x ≥ −1')],[m('3x − 1'),m('x < −1')]])+' بێت، لە '+m('x = −1')+' دا کام لەمانە ڕاستە؟',
+      o:[O('بەردەوامە و توانای داتاشراوی هەیە'),O('بەردەوام نییە و توانای داتاشراوی هەیە'),O('بەردەوامە و توانای داتاشراوی نییە'),O('بەردەوام نییە و توانای داتاشراوی نییە',1)],
+      e:E(m('f(−1^+) = 0')+' ، '+m('f(−1^−) = −4'),'لیمیتی چەپ و ڕاست جیاوازن، کەواتە بەردەوام نییە، کەواتە داتاشراویش نییە.')},
+    {t:'dtn',q:'ئەگەر '+m('y = x(x'+sup('3')+' + 1)'+sup('2')+' + x'+sup('5'))+' بێت، کام لەمانە ڕاستە؟',
+      o:[O(m(fr('d'+sup('4')+'y','dx'+sup('4'))+' = 0')),O(m(fr('d'+sup('5')+'y','dx'+sup('5'))+' = 0')),O(m(fr('d'+sup('6')+'y','dx'+sup('6'))+' = 0')),O(m(fr('d'+sup('8')+'y','dx'+sup('8'))+' = 0'),1)],
+      e:E(m('y = x'+sup('7')+' + x'+sup('5')+' + 2x'+sup('4')+' + x'),'پلەی نەخشەکە '+m('7')+' ە، کەواتە داتاشراوی هەشتەم '+m('0')+' ە.')},
+    {t:'dtn',qg:G.d36,q:'لە وێنەکەدا نەخشەی '+m('g′')+' نیشان دراوە. بەهای '+m('g′(0) + g′(3)')+' بدۆزەرەوە.',
+      o:[O(m('−3'),1),O(m('0')),O(m('1')),O(m('3'))],
+      e:E(m('g′(0) = −3')+' ، '+m('g′(3) = 0'),m('−3 + 0 = −3'))},
+    {t:'dtn',q:'کام مەرجانە پێویستە لە نەخشەی '+m('f(x) = ax'+sup('3')+' + bx'+sup('2')+' + cx + d')+' هەبێت بۆ ئەوەی هیچ لێکەوتێکی ناسۆیی نەبێت؟',
+      o:[O(m('b'+sup('2')+' − 4ac < 0')),O(m('b'+sup('2')+' − 3ac = 0')),O(m('b'+sup('2')+' − 3ac > 0')),O(m('b'+sup('2')+' − 3ac < 0'),1)],
+      e:E(m('f′ = 3ax'+sup('2')+' + 2bx + c')+' نابێت سفر بێت.','جیاکەرەوە: '+m('4b'+sup('2')+' − 12ac < 0'),m('b'+sup('2')+' − 3ac < 0'))},
+    {t:'ddf',q:'کام لەم نەخشانە لە '+m('x = 2')+' دا لێکەوتی ستوونی هەیە؟',
+      o:[O(m('f(x) = '+fr('1','x − 2'))),O(m('f(x) = '+rad('3')+'(x − 2)')+'',1),O(m('f(x) = (x − 2)'+sup('2/3'))),O(m('f(x) = |x − 2|'))],
+      e:E(m('f = (x − 2)'+sup('1/3')+' ← f′ = '+fr('1','3(x − 2)'+sup('2/3'))),'لە '+m('x = 2')+' دا '+m('f′ → +∞')+' و نەخشەکە بەردەوامە، کەواتە لێکەوتی ستوونی هەیە.')},
+    {t:'dtn',q:'هاوکێشەی لێکەوتی '+m('f(x) = x cos x')+' لە '+m('x = π')+' دا بدۆزەرەوە.',
+      o:[O(m('y = x')),O(m('y = −x'),1),O(m('y = x + 2π')),O(m('y = πx'))],
+      e:E(m('f(π) = −π')+' ، '+m('f′ = cos x − x sin x ← f′(π) = −1'),m('y + π = −(x − π) ← y = −x'))},
+    {t:'ddf',q:'ئەگەر '+m(LM('c')+' '+fr('f(x) − f(c)','x − c')+' = −4')+' بێت و '+m('f')+' نەخشەیەکی تاک بێت، '+m('f′(−c)')+' بدۆزەرەوە.',
+      o:[O(m('4')),O(m('−4'),1),O(m(fr('1','4'))),O(m('−'+fr('1','4')))],
+      e:E(m('f′(c) = −4'),'نەخشەی تاک داتاشراوەکەی جووتە، کەواتە '+m('f′(−c) = f′(c) = −4'))},
+    {t:'ddf',q:'کام نەخشە لە '+m('x = −2')+' دا توانای داتاشراوی هەیە؟',
+      o:[O(m('f(x) = (x + 2)'+sup('2/3'))),O(m('f(x) = |x + 2|')),O(m('f(x) = (x + 2)'+sup('5/3')),1),O('هەردووکی A و C')],
+      e:E(m('(x+2)'+sup('5/3')+' ← f′ = '+fr('5','3')+'(x + 2)'+sup('2/3')+' هەیە و لە '+m('x = −2')+' دا '+m('0')+' ە.'),m('(x+2)'+sup('2/3'))+' (کۆنج) و '+m('|x + 2|')+' (گۆشە) داتاشراو نین.')},
+    {t:'ddf',q:'کام نەخشە بەردەوامە لە '+m('x = 0')+' و توانای داتاشراوی نییە لەو خاڵەدا؟',
+      o:[O(m('f(x) = '+fr('|x|','x'))),O(m('f(x) = |x|'),1),O(m('f(x) = x')),O(m('f(x) = '+fr('1','x')))],
+      e:E(m('|x|')+' بەردەوامە لە '+m('0')+'، بەڵام لاری چەپ '+m('−1')+' و لاری ڕاست '+m('1')+' ە، کەواتە داتاشراو نییە.')},
+    {t:'ddf',q:'ئەگەر '+m('g(x) = ')+pw([[m('x'+sup('2')+' cos '+fr('1','x')),m('x ≠ 0')],[m('0'),m('x = 0')]])+' بێت، '+m('g′(0)')+' بدۆزەرەوە.',
+      o:[O(m('−1')),O(m('0'),1),O(m('1')),O('پێناسە نەکراوە')],
+      e:E(m('g′(0) = '+LH('0')+' '+fr('h'+sup('2')+' cos(1/h)','h')+' = '+LH('0')+' h cos '+fr('1','h')),'چونکە '+m('|cos| ≤ 1')+' ، لیمیتەکە '+m('0')+' ە.')},
+    {t:'dlm',q:m(LM('+∞')+' '+fr(rad('9x'+sup('2')+' + 1'),rad('4x'+sup('2')+' + 1')))+' بدۆزەرەوە.',
+      o:[O(m('−1')),O(m('1')),O(m('−'+fr('3','2'))),O(m(fr('3','2')),1)],
+      e:E('دابەشی '+m('x')+' بکە: '+m(fr(rad('9 + 1/x'+sup('2')),rad('4 + 1/x'+sup('2')))+' → '+fr(rad('9'),rad('4'))+' = '+fr('3','2')))},
+    {t:'ddf',q:'وا دابنێ '+m('g')+' و '+m('h')+' نەخشەی داتاشراون، '+m('f = gh')+' ، '+m('g(−x) = −g(x)')+' و '+m('h(−x) = −h(x)')+' ، '+m('g(−2) = 3')+' ، '+m('h(−2) = −10')+' ، '+m(LM('−2')+' '+fr('g(x) − g(−2)','x + 2')+' = −6')+' و '+m(LH('0')+' '+fr('h(−2 + h) − h(−2)','h')+' = −13')+'. '+m('f′(2)')+' بدۆزەرەوە.',
+      o:[O(m('−21'),1),O(m('21')),O(m('−99')),O(m('99'))],
+      e:E(m('g′(−2) = −6')+' ، '+m('h′(−2) = −13')+' ؛ '+'تاکن، کەواتە '+m('g′')+' و '+m('h′')+' جووتن: '+m('g′(2) = −6 ، h′(2) = −13'),m('g(2) = −3 ، h(2) = 10'),m('f′(2) = g′h + gh′ = (−6)(10) + (−3)(−13) = −21'))},
+    {t:'dtn',q:'نەخشەی '+m('f(x) = '+fr('2x − b','ax + 5'))+' لە '+m('x = −'+fr('5','3'))+' دا ڕاستەهێڵی ستوونی و لە '+m('x = '+fr('5','2'))+' دا سفری هەیە. '+m('3f(b) − 7f′(a)')+' بدۆزەرەوە.',
+      o:[O(m('−'+fr('1','7')),1),O(m('−'+fr('3','7'))),O(m('−'+fr('5','28'))),O(m('−'+fr('25','28')))],
+      e:E(m('2(5/2) − b = 0 ← b = 5')+' ؛ '+m('3a + 5 = 0')+' لە '+m('x = −5/3')+' ← '+m('a = 3'),m('f(5) = '+fr('5','20')+' = '+fr('1','4')+' ، f′ = '+fr('25','(3x + 5)'+sup('2'))+' ← f′(3) = '+fr('25','196')),m('3 · '+fr('1','4')+' − 7 · '+fr('25','196')+' = '+fr('3','4')+' − '+fr('25','28')+' = −'+fr('1','7')))},
+    {t:'ddf',q:'کام لەمانە بۆ '+m('f(x) = x'+sup('3/5'))+' لە '+m('x = 0')+' دا ڕاستە؟',
+      o:[O('لێکەوتی ستوونی لەو خاڵەدا هەیە',1),O('نەخشەکە لەو خاڵەدا چەمیوەتەوە (کۆنج)'),O(m('f(0)')+' پێناسە نەکراوە'),O('توانای داتاشراوی هەیە لەو خاڵەدا')],
+      e:E(m('f(0) = 0')+' و '+m('f′ = '+fr('3','5')+'x'+sup('−2/5'))+' ، '+m('f′(x) → +∞')+' لە هەردوو لا.','کەواتە لێکەوتی ستوونی هەیە و داتاشراو نییە.')},
+    {t:'ddf',q:'ئەگەر '+m(LM('−1')+' '+fr('f(x) − f(−1)','x + 1')+' = −6')+' و '+m('f′(−1) = 2g′(−1)')+' و '+m('h(x) = f(x) + 3g(x)')+' بێت، '+m('h′(−1)')+' بدۆزەرەوە.',
+      o:[O(m('−30')),O(m('−15'),1),O(m('−3')),O(m('15'))],
+      e:E(m('f′(−1) = −6')+' ← '+m('g′(−1) = −3'),m('h′(−1) = −6 + 3(−3) = −15'))},
+    {t:'dtn',q:'ئەگەر '+m('y = 4x − 9')+' لێکەوتی '+m('f(x) = x'+sup('2')+' − kx')+' بێت لە خاڵێک کە '+m('x < 0')+' ە، '+m('k')+' بدۆزەرەوە.',
+      o:[O(m('k = 2')),O(m('k = −10'),1),O('هەردووکیان'),O(OTH)],
+      e:E(m('x'+sup('2')+' − (k + 4)x + 9 = 0')+' دەبێت ڕەگێکی دووجارەی هەبێت: '+m('(k + 4)'+sup('2')+' = 36'),m('k = 2')+' یان '+m('k = −10'),m('x = '+fr('k + 4','2')+' < 0 ← k = −10'))}
+  ];
+  C4.forEach(function(x){x.c='4';x.src='بەشی ٤ · ڕاهێنان';});
+  QS=QS.concat(C4);
+  var C4TF=C4.filter(function(x){return !x.qg&&x.o.every(function(o){return !o.pin&&!o.ref;})&&x.o.filter(function(o){return !o.ok;}).length>=2;}).map(function(x,i){return {id:'c4_'+i,t:x.t,c:'4',derive:x};});
+  TF=TF.concat(C4TF);
+
+  /* ---------- chapter 5 (integrals, questions 1-33) ---------- */
+  [['iin','ئینتیگراڵی نادیار و گۆڕینی گۆڕاو'],['idf','ئینتیگراڵی دیاریکراو'],['iap','ناوەند، ڕووبەر، جووڵە و نەخشە']].forEach(function(t){TOPICS.push({id:t[0],n:t[1],c:'5'});});
+  var I=function(lo,hi){return lo===undefined?'∫':'∫<span class="il"><sup>'+hi+'</sup><sub>'+lo+'</sub></span>';};
+  G.e14=function(){return graph({f:function(x){return Math.pow(Math.sin(x),2);},x:[-0.5,6.8],y:[-0.5,1.5],ticks:1,w:300,h:200,label:'y = sin² x'});};
+  G.e21=function(){return graph({f:function(x){return 2-2*x;},x:[-2,4],y:[-3,4],ticks:1,w:300,h:220,label:'graph of f′',pts:[{x:0,y:2,l:'(0, 2)',dx:9,dy:-6},{x:1,y:0,l:'(1, 0)',dx:8,dy:-9}]});};
+  G.e24=function(){return graph({segs:[[[1,2],[3,2]],[[3,2],[5,4]]],x:[0,6],y:[-1,5],ticks:1,w:300,h:220,label:'graph of f on [1, 5]',pts:[{x:3,y:2,l:'(3, 2)',dx:6,dy:16},{x:5,y:4,l:'(5, 4)',dx:-6,dy:-9,a:'end'}]});};
+  var C5=[
+    {t:'iin',q:'ئەنجامی '+m(I()+' '+fr('e'+sup('x'),'e'+sup('x')+' + 2')+' dx')+' دەکاتە:',
+      o:[O(m('ln|e'+sup('x')+' + 2| + C'),1),O(m('ln|e'+sup('x')+' + 1| + C')),O(m('e'+sup('x')+' + 2 + C')),O(m('e'+sup('x²')+' + 2x + C'))],
+      e:E(m('u = e'+sup('x')+' + 2')+' ، '+m('du = e'+sup('x')+' dx'),m(I()+' '+fr('du','u')+' = ln|u| + C = ln|e'+sup('x')+' + 2| + C'))},
+    {t:'iin',q:'ئەنجامی '+m(I()+' (tan'+sup('3')+' x + tan x) dx')+' دەکاتە:',
+      o:[O(m('tan'+sup('2')+' x + C')),O(m(fr('1','2')+' tan'+sup('2')+' x + C'),1),O(m(fr('tan'+sup('4')+' x','4')+' + '+fr('tan'+sup('2')+' x','2')+' + C')),O(m(fr('1','4')+' tan'+sup('4')+' x + C'))],
+      e:E(m('tan'+sup('3')+' x + tan x = tan x (tan'+sup('2')+' x + 1) = tan x sec'+sup('2')+' x'),m('u = tan x')+' ، '+m('du = sec'+sup('2')+' x dx'),m(I()+' u du = '+fr('u'+sup('2'),'2')+' + C = '+fr('1','2')+' tan'+sup('2')+' x + C'))},
+    {t:'iin',q:'ئەنجامی '+m(I()+' cos'+sup('2')+' 3x dx')+' دەکاتە:',
+      o:[O(m(fr('1','2')+'x + '+fr('1','12')+' sin 6x + C'),1),O(m(fr('1','2')+'x − '+fr('1','12')+' sin 6x + C')),O(m(fr('1','2')+'x + '+fr('1','3')+' sin 3x + C')),O(m('x + '+fr('1','12')+' cos 6x + C'))],
+      e:E(m('cos'+sup('2')+' 3x = '+fr('1 + cos 6x','2')),m(I()+' '+fr('1 + cos 6x','2')+' dx = '+fr('1','2')+'x + '+fr('1','12')+' sin 6x + C'))},
+    {t:'idf',q:'بەهای '+m(I('1','2')+' '+fr('3','x')+' dx')+' دەکاتە:',
+      o:[O(m('3 ln 2 + C'),1),O(m('ln 2 + C')),O(m('2 ln 3 + C')),O(m('0'))],
+      e:E(m('3 ln|x|')+' لە '+m('1')+' تا '+m('2'),m('= 3 ln 2 − 3 ln 1 = 3 ln 2'))},
+    {t:'iap',q:'بەهای ناوەندی نەخشەی '+m('f(x) = 3x'+sup('2')+' + e'+sup('x'))+' لەماوەی '+m('[0, 2]')+' بدۆزەوە.',
+      o:[O(m(fr('7 + e','2'))),O(m(fr('7 + e'+sup('2'),'2')),1),O(m(fr('8 + e','2'))),O(m(fr('8 + e'+sup('2'),'2')))],
+      e:E(m('f'+sub('avg')+' = '+fr('1','2 − 0')+' '+I('0','2')+' (3x'+sup('2')+' + e'+sup('x')+') dx'),m('= '+fr('1','2')+' [x'+sup('3')+' + e'+sup('x')+']'+sub('0')+sup('2')+' = '+fr('(8 + e'+sup('2')+') − (0 + 1)','2')+' = '+fr('7 + e'+sup('2'),'2')))},
+    {t:'iap',q:'ئەگەر '+m('F(x) = '+I('0','x')+' (3t'+sup('2')+' − 1) dt')+' بێت، بەهای '+m('F′(3)')+' کامەیە؟',
+      o:[O(m('18')),O(m('26'),1),O(m('27')),O(m('24'))],
+      e:E('بەپێی یاسای بنەڕەتی ئینتیگراڵ: '+m('F′(x) = 3x'+sup('2')+' − 1'),m('F′(3) = 27 − 1 = 26'))},
+    {t:'iap',q:'ئەگەر '+m('f′(x) = '+fr('2','x'))+' و '+m('f(e'+sup('2')+') = 1')+' بێت، '+m('f(e)')+' بدۆزەوە.',
+      o:[O(m('−3')),O(m('−1'),1),O(m('−4')),O(m('9'))],
+      e:E(m('f(x) = 2 ln x + c'),m('f(e'+sup('2')+') = 4 + c = 1')+' ، '+m('c = −3'),m('f(e) = 2 − 3 = −1'))},
+    {t:'iap',q:'ئەگەر '+m('f″(x) = 6x')+' و لێکەوتی نەخشەی '+m('f')+' لە خاڵی '+m('(1, 1)')+' دا بکاتە '+m('y = 2x − 1')+' ، ئەنجامی '+m('f(3)')+' بدۆزەوە.',
+      o:[O(m('27')),O(m('25'),1),O(m('24')),O(m('18'))],
+      e:E(m('f′(1) = 2')+' (لاری لێکەوت)',m('f′(x) = 3x'+sup('2')+' + c'+sub('1'))+' ، '+m('3 + c'+sub('1')+' = 2')+' ، '+m('c'+sub('1')+' = −1'),m('f(x) = x'+sup('3')+' − x + c'+sub('2'))+' ، '+m('f(1) = 1')+' ، '+m('c'+sub('2')+' = 1'),m('f(3) = 27 − 3 + 1 = 25'))},
+    {t:'iin',q:'ئەگەر '+m(I()+' 2x(x'+sup('2')+' + 3)'+sup('2')+' dx')+' بێت، کام لەمانەی خوارەوە گونجاوە بۆ '+m('u')+' و '+m('du')+'؟',
+      o:[O(m('u = 2x ، du = x'+sup('2')+' + 3')),O(m('u = x'+sup('2')+' + 3 ، du = 2x')),O(m('u = x'+sup('2')+' + 3 ، du = 2x dx'),1),O(m('u = (x'+sup('2')+' + 3)'+sup('2')+' ، du = 2x dx'))],
+      e:E(m('u = x'+sup('2')+' + 3')+' ، '+m('du = 2x dx'),m(I()+' u'+sup('2')+' du = '+fr('u'+sup('3'),'3')+' + C'))},
+    {t:'idf',q:'بەهای '+m(I('1','e')+' '+fr('ln x','x')+' dx')+' دەکاتە:',
+      o:[O(m(fr('1','2')),1),O(m('−'+fr('1','2'))),O(m(fr('1','4'))),O(m('1'))],
+      e:E(m('u = ln x')+' ، '+m('du = '+fr('dx','x')),'سنوورەکان: '+m('x = 1 ← u = 0')+' ، '+m('x = e ← u = 1'),m(I('0','1')+' u du = '+fr('1','2')))},
+    {t:'idf',q:'بەهای '+m(I('−1','1')+' '+fr('1','x')+' dx')+' دەکاتە:',
+      o:[O(m('0')),O(m('2')),O(m('−2')),O('پێناسەنەکراوە',1,1)],
+      e:E(m(''+fr('1','x'))+' لە '+m('x = 0')+' دا پچڕاوە و ناکۆتایە، بۆیە ئینتیگراڵەکە دابڕاوە و بەهای نییە.','بە تاکبوونی نەخشەکە ناتوانین بڵێین '+m('0')+' ە.')},
+    {t:'iin',q:'ئەنجامی '+m(I()+' (cos x + sin x)'+sup('2')+' dx')+' دەکاتە:',
+      o:[O(m('x − '+fr('1','2')+' cos 2x + C'),1),O(m(fr('(cos x + sin x)'+sup('3'),'3')+' + C')),O(m('x + '+fr('1','2')+' cos 2x + C')),O(m('1 + sin 2x + C'))],
+      e:E(m('(cos x + sin x)'+sup('2')+' = 1 + 2 sin x cos x = 1 + sin 2x'),m(I()+' (1 + sin 2x) dx = x − '+fr('1','2')+' cos 2x + C'))},
+    {t:'iin',q:'ئەنجامی '+m(I()+' ln'+sup('2')+' x dx')+' دەکاتە:',
+      o:[O(m('x ln'+sup('2')+' x − 2x ln x − 2x + C')),O(m('x ln'+sup('2')+' x − 2x ln x + 2x + C'),1),O(m('x ln x − 2x ln x − x + C')),O('جگە لەمانە',0,1)],
+      e:E('پارچە پارچەکردن: '+m('u = ln'+sup('2')+' x')+' ، '+m('dv = dx'),m(I()+' ln'+sup('2')+' x dx = x ln'+sup('2')+' x − 2'+I()+' ln x dx'),m(I()+' ln x dx = x ln x − x'),m('= x ln'+sup('2')+' x − 2x ln x + 2x + C'))},
+    {t:'iap',qg:G.e14,q:'ڕووبەری ناوچە سێبەرکراوی بەرامبەر بدۆزەوە.',
+      o:[O(m('π'),1),O(m(fr('π','2'))),O(m(fr('2','π'))),O(m('2π'))],
+      e:E('گرافەکە '+m('y = sin'+sup('2')+' x')+' ە (لە '+m('0')+' تا '+m('2π')+' دوو گوڕەپان).',m('sin'+sup('2')+' x = '+fr('1 − cos 2x','2')),m(I('0','2π')+' '+fr('1 − cos 2x','2')+' dx = '+fr('1','2')+'[x − '+fr('sin 2x','2')+']'+sub('0')+sup('2π')+' = π'))},
+    {t:'idf',q:'کام لەمانەی خوارەوە ڕاستە؟',lettered:1,
+      o:[O(m(I('−4','4')+' ∛x dx = 0'),1),O(m(I('1','e')+' 2 ln x dx = −2')),O(m(I()+' f(x)g(x) dx = '+I()+' f(x) dx × '+I()+' g(x) dx')),O(m(I()+' '+fr('f(x)','g(x)')+' dx = '+fr(I()+' f(x) dx',I()+' g(x) dx')))],
+      e:E('A: '+m('∛x')+' تاکە و ماوەکە هاوتایە لە سفر، کەواتە ئینتیگراڵەکە '+m('0')+' ە. ✓',m('B: '+I('1','e')+' 2 ln x dx = 2[x ln x − x]'+sub('1')+sup('e')+' = 2')+' ، نەک '+m('−2')+'.','C و D ڕاست نین: ئینتیگراڵ لەگەڵ لێکدان و دابەشکردن ناگۆڕێت.')},
+    {t:'iin',q:'ئەنجامی '+m(I()+' '+fr(rad('ln x'),'x')+' dx')+' دەکاتە:',
+      o:[O(m(fr('2','3')+' ln x '+rad('ln x')+' + C'),1),O(m('ln x '+rad('ln x')+' + C')),O(m(fr('3','2')+' ln x '+rad('ln x')+' + C')),O(m(fr('2','3')+rad('ln x')+' + C'))],
+      e:E(m('u = ln x')+' ، '+m('du = '+fr('dx','x')),m(I()+' u'+sup('1/2')+' du = '+fr('2','3')+' u'+sup('3/2')+' + C = '+fr('2','3')+' ln x '+rad('ln x')+' + C'))},
+    {t:'idf',q:'بەهای '+m(I('0','π')+' tan'+sup('2')+' x dx')+' دەکاتە:',
+      o:[O(m('π')),O(m('−π'),1),O(m('0')),O(m('−π + 1'))],
+      e:E(m('tan'+sup('2')+' x = sec'+sup('2')+' x − 1'),m('[tan x − x]'+sub('0')+sup('π')+' = (0 − π) − (0 − 0) = −π'),'تێبینی: '+m('tan x')+' لە '+m('x = '+fr('π','2'))+' دا پچڕاوە، بەڵام بەکارهێنانی ڕاستەوخۆی یاسای بنەڕەتی '+m('−π')+' دەدات.')},
+    {t:'iap',q:'ئۆتۆمبێلێک بە ڕێکەوت بۆ بڕینی '+m('150 m')+' ئۆتۆمبێلەکە بە تاودانی '+m('3 m/s'+sup('2'))+' دەرچوو. بۆ بڕینی ئەو دووریە:<br>أ- چەند کاتی پێویستە؟<br>ب- خێرایی چەندە؟',
+      o:[O(m('t = 10 s ، v = 30 m/s'),1),O(m('t = 30 s ، v = 10 m/s')),O(m('t = 10 s ، v = 10 m/s')),O(m('t = 30 s ، v = 30 m/s'))],
+      e:E(m('a = 3')+' ، '+m('v = 3t')+' ، '+m('s = '+fr('3','2')+'t'+sup('2')),m(fr('3','2')+'t'+sup('2')+' = 150')+' ، '+m('t = 10 s'),m('v = 3(10) = 30 m/s'))},
+    {t:'idf',q:'ئەنجامی '+m(I('−2','2')+' x(x'+sup('2')+' + 1)'+sup('2')+' dx')+' دەکاتە:',
+      o:[O(m('2')),O(m('−2')),O(m('0'),1),O('پێناسەنەکراوە',0,1)],
+      e:E(m('f(x) = x(x'+sup('2')+' + 1)'+sup('2'))+' نەخشەیەکی تاکە ('+m('f(−x) = −f(x)')+')، و ماوەکە هاوتایە.',m('= 0'))},
+    {t:'idf',q:'ئەگەر '+m(I('a','b')+' f(x) dx = a − 2b')+' بێت، بەهای '+m(I('b','a')+' (f(x) − 2) dx')+' دەکاتە:',
+      o:[O(m('−3a + b')),O(m('4b − 3a'),1),O(m('3a + b')),O(m('4b + 3a'))],
+      e:E(m(I('b','a')+' (f − 2) dx = −'+I('a','b')+' (f − 2) dx'),m('= −(a − 2b) + 2(b − a)'),m('= −3a + 4b'))},
+    {t:'iap',qg:G.e21,q:'وێنەی بەرامبەر ڕووکردنەوەی '+m('f′')+' دەنوێنێت. هاوکێشەی '+m('f(x)')+' بدۆزەوە کە بە خاڵی بنەڕەتدا دەڕوات.',
+      o:[O(m('f(x) = x(2 − x) + 2')),O(m('f(x) = x(x − 2) + 2')),O(m('f(x) = x(2 − x)'),1),O(m('f(x) = x(x − 2)'))],
+      e:E('هێڵەکە بە '+m('(0, 2)')+' و '+m('(1, 0)')+' دا دەڕوات: '+m('f′(x) = 2 − 2x'),m('f(x) = 2x − x'+sup('2')+' + c'),'بە '+m('(0, 0)')+' دا دەڕوات، کەواتە '+m('c = 0')+' و '+m('f(x) = x(2 − x)'))},
+    {t:'idf',q:'ئەنجامی '+m(I('0','π')+' x sin x dx')+' بدۆزەوە:',
+      o:[O(m(fr('π','2'))),O(m('π'),1),O(m('−'+fr('π','2'))),O(m('0'))],
+      e:E('پارچە پارچەکردن: '+m('u = x')+' ، '+m('dv = sin x dx'),m(I()+' x sin x dx = −x cos x + sin x'),m('[−x cos x + sin x]'+sub('0')+sup('π')+' = (π + 0) − 0 = π'))},
+    {t:'iap',q:'ئەگەر بەهای ناوەند بۆ نەخشەی '+m('f(x) = 2x + 1')+' لە ماوەی '+m('[1, b]')+' بکاتە '+m('6')+' ئەوا بەهای '+m('b')+' چەندە؟',
+      o:[O(m('1')),O(m('4'),1),O(m('5')),O('A و B',0,1)],
+      e:E(m(fr('1','b − 1')+' '+I('1','b')+' (2x + 1) dx = '+fr('b'+sup('2')+' + b − 2','b − 1')+' = b + 2')+' ('+m('b ≠ 1')+')',m('b + 2 = 6')+' ، '+m('b = 4'))},
+    {t:'iap',qg:G.e24,q:'وێنەی بەرامبەر بەکاربهێنە بۆ دۆزینەوەی بەهای ناوەند بۆ نەخشەی '+m('f')+' لە ماوەی '+m('[1, 5]')+'.',
+      o:[O(m('2')),O(m(fr('5','2')),1),O(m(fr('11','4'))),O(m('3'))],
+      e:E('لە '+m('1')+' تا '+m('3')+': ئەستوونی '+m('2 × 2 = 4'),'لە '+m('3')+' تا '+m('5')+': ڕووبەری ڕێکوچکە '+m(fr('2 + 4','2')+' × 2 = 6'),m('f'+sub('avg')+' = '+fr('4 + 6','5 − 1')+' = '+fr('5','2')))},
+    {t:'idf',q:'ئەنجامی '+m(I('0','4')+' (4 − |x − 4|) dx')+' دەکاتە:',
+      o:[O(m('8'),1),O(m('16')),O(m('64')),O(m('4'))],
+      e:E('بۆ '+m('0 ≤ x ≤ 4')+' : '+m('|x − 4| = 4 − x'),m('4 − (4 − x) = x'),m(I('0','4')+' x dx = '+fr('16','2')+' = 8'))},
+    {t:'idf',q:'ئەنجامی '+m(I('1','4')+' x e'+sup('x')+' dx')+' دەکاتە:',
+      o:[O(m(fr('e'+sup('4'),'3'))),O(m('3(e'+sup('4')+' − 1)')),O(m('3e'+sup('4')),1),O(m(fr('e'+sup('4')+' − 1','3')))],
+      e:E('پارچە پارچەکردن: '+m(I()+' x e'+sup('x')+' dx = (x − 1)e'+sup('x')+' + C'),m('[(x − 1)e'+sup('x')+']'+sub('1')+sup('4')+' = 3e'+sup('4')+' − 0 = 3e'+sup('4')))},
+    {t:'iap',q:'ئەگەر '+m('f′(1) = 4')+' و '+m('f(x) = ax'+sup('2')+' − 2bx + 3')+' و '+m(I('a','b')+' (x + 2) dx = 10')+' بێت، بەهایەکانی '+m('a')+' و '+m('b')+' بدۆزەوە.',lettered:1,
+      o:[O(m('a = 2 ، b = −6')),O(m('a = 8 ، b = −6')),O(m('a = −6 ، b = −8'),1),O(OTH,0,1)],
+      e:E(m('f′(x) = 2ax − 2b')+' ، '+m('f′(1) = 2a − 2b = 4')+' ← '+m('a − b = 2'),m(I('a','b')+' (x + 2) dx = '+fr('b'+sup('2')+' − a'+sup('2'),'2')+' + 2(b − a) = 10'),'بە '+m('b − a = −2')+' : '+m(fr('a + b','2')+' + 2 = −5')+' ← '+m('a + b = −14'),m('a = −6')+' ، '+m('b = −8'))},
+    {t:'iap',q:'ئەگەر '+m('f″(x) = 6x − 2')+' و '+m('f′(0) = 4')+' و '+m('f(0) = 1')+' بێت، ئەنجامی '+m('f(1)')+' کام لەمانەیە؟',
+      o:[O(m('4')),O(m('6')),O(m('7')),O(m('5'),1)],
+      e:E(m('f′(x) = 3x'+sup('2')+' − 2x + 4'),m('f(x) = x'+sup('3')+' − x'+sup('2')+' + 4x + 1'),m('f(1) = 1 − 1 + 4 + 1 = 5'))},
+    {t:'idf',q:'بەهای '+m('k')+' چەندە کاتێک '+m(I('0','k')+' (2x + 1) dx = 6')+' بێت؟',
+      o:[O(m('1')),O(m('2'),1),O(m(fr('3','2'))),O(m('−2'))],
+      e:E(m('[x'+sup('2')+' + x]'+sub('0')+sup('k')+' = k'+sup('2')+' + k = 6'),m('(k + 3)(k − 2) = 0')+' ، '+m('k = 2')+' یان '+m('k = −3'),'لە هەڵبژاردنەکاندا تەنها '+m('2')+' هەیە.')},
+    {t:'idf',q:'بەهای '+m(I('−π/2','π/2')+' (cos x + x|x|) dx')+' کامەیە؟',
+      o:[O(m('0')),O(m('1 + '+fr('π'+sup('2'),'2'))),O(m('1 − '+fr('π'+sup('2'),'2'))),O(m('2'),1)],
+      e:E(m('x|x|')+' تاکە، کەواتە ئینتیگراڵەکەی لەسەر ماوەی هاوتا '+m('0')+' ە.',m(I('−π/2','π/2')+' cos x dx = [sin x] = 1 − (−1) = 2'))},
+    {t:'iap',q:'ئەگەر نەخشەی '+ml('f(x) = '+pw([['2','x ≥ 3'],['bx + a','−1 < x < 3'],['−2','x ≤ −1']]))+' خاڵی پچڕانی نەبێت، ئەنجامی '+m(I('a','b')+' (3x'+sup('2')+' − ax − b) dx')+' بدۆزەوە.',
+      o:[O(m('0'),1),O(m('4')),O(m('6')),O('هیچ یەک لەمانەی پێشوو',0,1)],
+      e:E('بەردەوام لە '+m('x = 3')+': '+m('3b + a = 2'),'بەردەوام لە '+m('x = −1')+': '+m('−b + a = −2'),m('b = 1')+' ، '+m('a = 1'),'سنوورەکان یەکسانن ('+m('a = b = 1')+')، کەواتە '+m(I('1','1')+' (…) dx = 0'))},
+    {t:'iap',q:'ئەگەر نەخشەی '+ml('f(x) = '+pw([['x + 1','x ≤ 2'],['ax + 7','x > 2']]))+' خاڵی پچڕانی نەبێت، بەهای '+m(I('2a','a')+' (3x'+sup('2')+' + a) dx')+' بدۆزەوە.',
+      o:[O(m('9')),O(m('6')),O(m('18')),O(m('52'),1)],
+      e:E('بەردەوام لە '+m('x = 2')+': '+m('3 = 2a + 7')+' ← '+m('a = −2'),m(I('−4','−2')+' (3x'+sup('2')+' − 2) dx = [x'+sup('3')+' − 2x]'+sub('−4')+sup('−2')),m('= (−8 + 4) − (−64 + 8) = −4 + 56 = 52'))},
+    {t:'iap',q:'بەهای ناوەند بۆ نەخشەی '+m('f(x) = '+rad('x'))+' لە ماوەی '+m('[0, 4]')+' بدۆزەوە.',
+      o:[O(m(fr('16','3'))),O(m(fr('4','3')),1),O(m(fr('8','3'))),O(m(fr('1','2')))],
+      e:E(m('f'+sub('avg')+' = '+fr('1','4')+' '+I('0','4')+' x'+sup('1/2')+' dx = '+fr('1','4')+' · '+fr('2','3')+' [x'+sup('3/2')+']'+sub('0')+sup('4')),m('= '+fr('1','4')+' · '+fr('2','3')+' · 8 = '+fr('4','3')))}
+  ];
+  C5.forEach(function(x){x.c='5';x.src='بەشی ٥ · ڕاهێنان';});
+  QS=QS.concat(C5);
+  var C5TF=C5.filter(function(x){return !x.qg&&x.o.every(function(o){return !o.pin&&!o.ref;})&&x.o.filter(function(o){return !o.ok;}).length>=2;}).map(function(x,i){return {id:'c5_'+i,t:x.t,c:'5',derive:x};});
+  TF=TF.concat(C5TF);
+
+  /* ---------- state ---------- */
+  var S={tab:'cards',ch:'all',topic:'all',len:20,tf:null,ti:0,tpick:null,tscore:0,tdone:false,qs:null,qi:0,picked:null,score:0,done:false};
+  function inCh(x){return S.ch==='all'||String(x.c)===S.ch;}
+  function inScope(x){return inCh(x)&&(S.topic==='all'||x.t===S.topic);}
+  function topicHas(id,tab){
+    var arr=tab==='cards'?TF:QS;
+    return id==='all'||arr.some(function(x){return inCh(x)&&x.t===id;});
+  }
+
+  function startTF(){
+    var pool=shuffle(TF.filter(inScope)).map(function(c){
+      if(!c.derive){return c;}
+      var q=c.derive,good=q.o.filter(function(o){return o.ok;})[0].h,bad=shuffle(q.o.filter(function(o){return !o.ok;}))[0].h,base=q.q+(q.qg?q.qg():'')+'<br><b>وەڵام: </b>';
+      return {id:c.id,t:c.t,c:c.c,s:base+good,x:base+bad,e:q.e};
+    });
+    var flags=shuffle(pool.map(function(_,i){return i%2===0;}));
+    S.tf=pool.map(function(c,i){return {c:c,show:flags[i]};});
+    S.ti=0;S.tpick=null;S.tscore=0;S.tdone=false;
+  }
+  function startQuiz(){
+    var pool=shuffle(QS.filter(inScope));
+    if(S.len!=='all'&&pool.length>S.len){pool=pool.slice(0,S.len);}
+    S.qs=pool.map(function(q){
+      var items=q.o.map(function(x,i){return {h:x.h,ok:x.ok,pin:x.pin,ref:x.ref,oi:i};});
+      var o=shuffle(items.filter(function(x){return !x.pin;})).concat(items.filter(function(x){return x.pin;}));
+      var letter={};
+      o.forEach(function(x,i){letter[x.oi]='ABCDE'[i];});
+      var L=function(i){return letter[i];};
+      o.forEach(function(x){if(x.ref){x.h=x.ref(L);}});
+      return {t:q.t,p:q.p,src:q.src,q:q.q,qg:q.qg,g:q.g,graphs:q.graphs,lettered:q.lettered,o:o,
+        e:q.e.replace(/\{([+&])(\d),(\d)\}/g,function(_,k,a,b){return [L(+a),L(+b)].sort().join(k==='+'?' + ':' و ');})
+             .replace(/\{#(\d)\}/g,function(_,i){return L(+i)||'';})};
+    });
+    S.qi=0;S.picked=null;S.score=0;S.done=false;
+  }
+
+  /* ---------- rendering ---------- */
+  var panel=document.getElementById('panel');
+  function renderChips(){
+    document.getElementById('chaps').innerHTML='<span class="lbl">بەش:</span>'+[['all','هەموو'],['1','بەشی ١'],['2','بەشی ٢'],['3','بەشی ٣'],['4','بەشی ٤'],['5','بەشی ٥'],['h','پرسیاری قورس']].map(function(c){
+      return '<button class="chip" data-act="ch" data-v="'+c[0]+'" aria-pressed="'+(S.ch===c[0])+'">'+c[1]+'</button>';
+    }).join('');
+    document.getElementById('chips').innerHTML=TOPICS.filter(function(t){return t.id==='all'||(S.ch!=='all'&&String(t.c)===S.ch&&topicHas(t.id,S.tab));}).map(function(t){
+      return '<button class="chip" data-act="topic" data-v="'+t.id+'" aria-pressed="'+(S.topic===t.id)+'">'+t.n+'</button>';
+    }).join('');
+    document.getElementById('tab-cards').setAttribute('aria-selected',S.tab==='cards');
+    document.getElementById('tab-quiz').setAttribute('aria-selected',S.tab==='quiz');
+  }
+
+  function renderTF(){
+    if(!S.tf){startTF();}
+    if(!S.tf.length){panel.innerHTML='<p class="empty">هێشتا ڕستە بۆ ئەم بەشە نییە.</p>';return;}
+    var total=S.tf.length,h='';
+    if(S.tdone){
+      var pct=S.tscore/total;
+      var msg=pct>=0.8?'زۆر باشە!':(pct>=0.5?'باشە. دووبارە هەوڵبدەوە بۆ ئەنجامی باشتر.':'بابەتەکە دووبارە بخوێنەوە و هەوڵبدەوە.');
+      h+='<div class="card center"><p class="tag">ئەنجامی تۆ</p><p class="score">'+ku(S.tscore)+' لە '+ku(total)+'</p><p>'+msg+'</p></div>';
+      h+='<div class="row"><button class="btn primary" data-act="tfrestart">دووبارە دەستپێبکەوە</button><button class="btn" data-act="tab" data-v="quiz">بچۆ بۆ تاقیکردنەوە</button></div>';
+      panel.innerHTML=h;return;
+    }
+    var it=S.tf[S.ti],c=it.c,locked=S.tpick!==null,truth=it.show;
+    h+='<div class="meta"><span>ڕستەی '+ku(S.ti+1)+' لە '+ku(total)+'</span><span>ڕاست: '+ku(S.tscore)+'</span></div>';
+    h+='<div class="bar"><i style="width:'+(S.ti/total*100)+'%"></i></div>';
+    h+='<div class="card"><p class="tag">ئەم ڕستەیە ڕاستە یان هەڵە؟</p><p class="stmt">'+(truth?c.s:c.x)+'</p></div>';
+    function btn(val,label,cls){
+      var k='tfbtn '+cls;
+      if(locked){if(truth===val){k+=' ok';}else if(S.tpick===val){k+=' bad';}}
+      return '<button class="'+k+'" data-act="tf" data-v="'+(val?1:0)+'">'+label+'</button>';
+    }
+    h+='<div class="tfrow'+(locked?' locked':'')+'">'+btn(true,'ڕاست','t')+btn(false,'هەڵە','f')+'</div>';
+    if(locked){
+      var right=S.tpick===truth;
+      h+='<div class="fb '+(right?'ok':'bad')+'" aria-live="polite"><b>'+(right?'وەڵامەکەت دروستە!':'وەڵامەکەت هەڵەیە.')+'</b>'+
+        '<p>'+(truth?'ئەم ڕستەیە ڕاست بوو.':'ئەم ڕستەیە هەڵە بوو. ڕستەی ڕاست:<br>'+c.s)+'</p><p>'+c.e+'</p>'+(c.g?c.g():'')+'</div>';
+      h+='<button class="btn primary" data-act="tfnext">'+(S.ti+1<total?'ڕستەی دواتر':'ئەنجامەکە ببینە')+'</button>';
+    }
+    panel.innerHTML=h;
+  }
+
+  function renderQuiz(){
+    if(!S.qs){startQuiz();}
+    if(!S.qs.length){panel.innerHTML='<p class="empty">هێشتا پرسیار بۆ ئەم بەشە نییە.</p>';return;}
+    var total=S.qs.length,h='';
+    var avail=QS.filter(inScope).length;
+    function lens(){
+      if(avail<=10){return '';}
+      return '<div class="lens"><span>ژمارەی پرسیار:</span>'+[10,20,'all'].map(function(n){
+        return '<button class="chip" data-act="len" data-v="'+n+'" aria-pressed="'+(S.len===n)+'">'+(n==='all'?'هەموو ('+ku(avail)+')':ku(n))+'</button>';
+      }).join('')+'</div>';
+    }
+    if(S.done){
+      h+=lens();
+      var pct=S.score/total;
+      var msg=pct>=0.8?'زۆر باشە!':(pct>=0.5?'باشە. دووبارە هەوڵبدەوە بۆ ئەنجامی باشتر.':'بابەتەکە دووبارە بخوێنەوە و هەوڵبدەوە.');
+      h+='<div class="card center"><p class="tag">ئەنجامی تۆ</p><p class="score">'+ku(S.score)+' لە '+ku(total)+'</p><p>'+msg+'</p></div>';
+      h+='<div class="row"><button class="btn primary" data-act="restart">دووبارە دەستپێبکەوە</button><button class="btn" data-act="tab" data-v="cards">بچۆ بۆ ڕاست یان هەڵە</button></div>';
+      panel.innerHTML=h;return;
+    }
+    var q=S.qs[S.qi],locked=S.picked!==null;
+    h+=(S.qi===0&&S.picked===null?lens():'');
+    h+='<div class="meta"><span>پرسیاری '+ku(S.qi+1)+' لە '+ku(total)+'</span><span>ڕاست: '+ku(S.score)+'</span></div>';
+    h+='<div class="bar"><i style="width:'+(S.qi/total*100)+'%"></i></div>';
+    h+='<div class="card">'+(q.src?'<p class="src">'+q.src+'</p>':q.p?'<p class="src">کتێبی بیرکاری'+(q.p[0]?' · لاپەړە '+ku(q.p[0]):'')+' · پرسیاری '+ku(q.p[1])+'</p>':'')+'<p class="qtext">'+q.q+'</p>'+(q.qg?q.qg():'')+'</div>';
+    h+='<div class="'+(q.graphs?'gopts':'opts')+(locked?' locked':'')+'">';
+    q.o.forEach(function(o,i){
+      var cls='opt'+(q.graphs?' gopt':'');
+      if(locked){if(o.ok){cls+=' ok';}else if(i===S.picked){cls+=' bad';}}
+      h+='<button class="'+cls+'" data-act="pick" data-i="'+i+'">'+(q.graphs?'<span class="ltr">'+'ABCD'[i]+'</span>':(q.lettered?'<span class="lt">'+'ABCDE'[i]+'</span>':''))+'<span class="cnt">'+o.h+'</span></button>';
+    });
+    h+='</div>';
+    if(locked){
+      var right=q.o[S.picked].ok;
+      h+='<div class="fb '+(right?'ok':'bad')+'" aria-live="polite"><b>'+(right?'ڕاستە!':'هەڵەیە. وەڵامی ڕاست دیاری کراوە.')+'</b><p>'+q.e+'</p>'+(q.g?q.g():'')+'</div>';
+      h+='<button class="btn primary" data-act="nextq">'+(S.qi+1<total?'پرسیاری دواتر':'ئەنجامەکە ببینە')+'</button>';
+    }
+    panel.innerHTML=h;
+  }
+
+  function render(){renderChips();if(S.tab==='cards'){renderTF();}else{renderQuiz();}}
+
+  /* ---------- events ---------- */
+  function act(el){
+    var a=el.getAttribute('data-act'),v=el.getAttribute('data-v');
+    if(a==='tab'){S.tab=v;if(!topicHas(S.topic,S.tab)){S.topic='all';S.tf=null;S.qs=null;}}
+    else if(a==='ch'){S.ch=v;S.topic='all';S.tf=null;S.qs=null;}
+    else if(a==='topic'){S.topic=v;S.tf=null;S.qs=null;}
+    else if(a==='tf'){if(S.tpick!==null){return;}S.tpick=(v==='1');if(S.tpick===S.tf[S.ti].show){S.tscore++;}}
+    else if(a==='tfnext'){if(S.ti+1<S.tf.length){S.ti++;S.tpick=null;}else{S.tdone=true;}}
+    else if(a==='tfrestart'){startTF();}
+    else if(a==='pick'){if(S.picked!==null){return;}S.picked=parseInt(el.getAttribute('data-i'),10);if(S.qs[S.qi].o[S.picked].ok){S.score++;}}
+    else if(a==='nextq'){if(S.qi+1<S.qs.length){S.qi++;S.picked=null;}else{S.done=true;}}
+    else if(a==='restart'){startQuiz();}
+    else if(a==='len'){S.len=(v==='all'?'all':parseInt(v,10));startQuiz();}
+    else{return;}
+    render();
+  }
+  var app=document.getElementById('app');
+  app.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(el){act(el);}});
+  app.addEventListener('keydown',function(e){
+    if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'){e.preventDefault();act(e.target);}
+  });
+
+  render();
+})();
+</script>
+
+</body></html>
